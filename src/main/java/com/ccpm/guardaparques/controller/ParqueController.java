@@ -33,14 +33,14 @@ public class ParqueController {
     }
 
     @PostMapping
-    public ResponseEntity<ParqueResponse> registrar(@RequestBody ParqueRequest request) {
+    public ResponseEntity<ParqueResponse> registrar(@Valid @RequestBody ParqueRequest request) {
         ParqueResponse response = parqueService.registrar(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<ParqueResponse> actualizarPorId(@PathVariable Long id,
-                                                          @RequestBody ParqueRequest request) {
+                                                          @Valid @RequestBody ParqueRequest request) {
         ParqueResponse response = parqueService.actualizarPorId(id, request);
         return ResponseEntity.ok(response);
     }

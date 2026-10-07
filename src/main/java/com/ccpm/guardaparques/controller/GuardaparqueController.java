@@ -33,14 +33,14 @@ public class GuardaparqueController {
     }
 
     @PostMapping
-    public ResponseEntity<GuardaparqueResponse> registrar(@RequestBody GuardaparqueRequest request) {
+    public ResponseEntity<GuardaparqueResponse> registrar(@Valid @RequestBody GuardaparqueRequest request) {
         GuardaparqueResponse response = guardaparqueService.registrar(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<GuardaparqueResponse> actualizarPorId(@PathVariable Long id,
-                                                                @RequestBody GuardaparqueRequest request) {
+                                                                @Valid @RequestBody GuardaparqueRequest request) {
         GuardaparqueResponse response = guardaparqueService.actualizarPorId(id, request);
         return ResponseEntity.ok(response);
     }
