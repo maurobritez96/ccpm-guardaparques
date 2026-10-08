@@ -15,7 +15,7 @@ public interface GuardaparqueMapper {
     List<GuardaparqueResponse> toDTOList(List<Guardaparque> guardaparques);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "parque", ignore = true) // El parque se asigna manualmente en el servicio
+    @Mapping(target = "parque", ignore = true)
     Guardaparque toEntity(GuardaparqueRequest request);
 
     @Mapping(target = "id", ignore = true)
