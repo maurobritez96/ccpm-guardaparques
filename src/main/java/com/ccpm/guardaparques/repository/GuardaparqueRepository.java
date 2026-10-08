@@ -4,11 +4,12 @@ import com.ccpm.guardaparques.dto.response.stats.ConteoItemResponse;
 import com.ccpm.guardaparques.dto.response.stats.UbicacionConteoResponse;
 import com.ccpm.guardaparques.model.Guardaparque;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 
-public interface GuardaparqueRepository extends JpaRepository<Guardaparque, Long> {
+public interface GuardaparqueRepository extends JpaRepository<Guardaparque, Long>, JpaSpecificationExecutor<Guardaparque> {
     // Distribución por Sexo
     @Query("""
         SELECT new com.ccpm.guardaparques.dto.response.stats.ConteoItemResponse(g.sexo, COUNT(g)) 
