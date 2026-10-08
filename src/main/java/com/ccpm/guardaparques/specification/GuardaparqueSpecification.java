@@ -14,25 +14,25 @@ public class GuardaparqueSpecification {
 
         Specification<Guardaparque> spec = Specification.where(null);
 
-        // 1. Filtro por apellido (búsqueda parcial e insensible a mayúsculas)
+        // Filtro por apellido (búsqueda parcial e insensible a mayúsculas)
         if (StringUtils.hasText(apellido)) {
             spec = spec.and((root, query, cb) ->
                     cb.like(cb.lower(root.get("apellido")), "%" + apellido.toLowerCase() + "%"));
         }
 
-        // 2. Filtro por nombre
+        // Filtro por nombre
         if (StringUtils.hasText(nombre)) {
             spec = spec.and((root, query, cb) ->
                     cb.like(cb.lower(root.get("nombre")), "%" + nombre.toLowerCase() + "%"));
         }
 
-        // 3. Filtro por Departamento
+        // Filtro por Departamento
         if (StringUtils.hasText(departamento)) {
             spec = spec.and((root, query, cb) ->
                     cb.equal(cb.lower(root.get("departamento")), departamento.toLowerCase()));
         }
 
-        // 4. Filtro por Parque asignado (Relación FK)
+        // Filtro por Parque asignado
         if (parqueId != null) {
             spec = spec.and((root, query, cb) ->
                     cb.equal(root.get("parque").get("id"), parqueId));
