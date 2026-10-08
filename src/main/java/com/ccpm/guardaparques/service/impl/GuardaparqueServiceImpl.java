@@ -8,7 +8,9 @@ import com.ccpm.guardaparques.model.Parque;
 import com.ccpm.guardaparques.repository.GuardaparqueRepository;
 import com.ccpm.guardaparques.repository.ParqueRepository;
 import com.ccpm.guardaparques.service.GuardaparqueService;
+import com.ccpm.guardaparques.specification.GuardaparqueSpecification;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,8 +33,9 @@ public class GuardaparqueServiceImpl implements GuardaparqueService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<GuardaparqueResponse> listar() {
-        List<Guardaparque> lista = guardaparqueRepository.findAll();
+    public List<GuardaparqueResponse> listar(String apellido, String nombre, String departamento, Long parqueId) {
+        Specification<Guardaparque> spec = GuardaparqueSpecification.conFiltros(apellido, nombre, departamento, parqueId);
+        List<Guardaparque> lista = guardaparqueRepository.findAll(spec);
         return mapper.toDTOList(lista);
     }
 

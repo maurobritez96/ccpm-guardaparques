@@ -4,9 +4,12 @@ import com.ccpm.guardaparques.dto.request.ParqueRequest;
 import com.ccpm.guardaparques.dto.response.ParqueResponse;
 import com.ccpm.guardaparques.mapper.ParqueMapper;
 import com.ccpm.guardaparques.model.Parque;
+import com.ccpm.guardaparques.model.TipoParque;
 import com.ccpm.guardaparques.repository.ParqueRepository;
 import com.ccpm.guardaparques.service.ParqueService;
+import com.ccpm.guardaparques.specification.ParqueSpecification;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,8 +28,9 @@ public class ParqueServiceImpl implements ParqueService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ParqueResponse> listar() {
-        List<Parque> lista = parqueRepository.findAll();
+    public List<ParqueResponse> listar(String nombre, TipoParque tipoParque, String propietario) {
+        Specification<Parque> spec = ParqueSpecification.conFiltros(nombre, tipoParque, propietario);
+        List<Parque> lista = parqueRepository.findAll(spec);
         return parqueMapper.toDTOList(lista);
     }
 
