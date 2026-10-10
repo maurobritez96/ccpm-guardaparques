@@ -25,11 +25,17 @@ public class GuardaparqueController {
         this.guardaparqueService = guardaparqueService;
     }
 
-    @Operation(summary = "Obtener todos los guardaparques")
-    @ApiResponse(responseCode = "200", description = "Lista recuperada exitosamente")
+    @Operation(summary = "Obtener todos los guardaparques con filtros opcionales (múltiples y combinados)")
+    @ApiResponse(responseCode = "200", description = "Lista filtrada recuperada exitosamente")
     @GetMapping
-    public ResponseEntity<List<GuardaparqueResponse>> listar() {
-        return ResponseEntity.ok(guardaparqueService.listar());
+    public ResponseEntity<List<GuardaparqueResponse>> listar(
+            @RequestParam(required = false) String apellido,
+            @RequestParam(required = false) String nombre,
+            @RequestParam(required = false) String departamento,
+            @RequestParam(required = false) Long parqueId) {
+
+        List<GuardaparqueResponse> guardaparques = guardaparqueService.listar(apellido, nombre, departamento, parqueId);
+        return ResponseEntity.ok(guardaparques);
     }
 
     @Operation(summary = "Obtener un guardaparque por su ID")

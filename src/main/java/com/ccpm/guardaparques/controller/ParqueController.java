@@ -2,6 +2,7 @@ package com.ccpm.guardaparques.controller;
 
 import com.ccpm.guardaparques.dto.request.ParqueRequest;
 import com.ccpm.guardaparques.dto.response.ParqueResponse;
+import com.ccpm.guardaparques.model.TipoParque;
 import com.ccpm.guardaparques.service.ParqueService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -25,11 +26,16 @@ public class ParqueController {
         this.parqueService = parqueService;
     }
 
-    @Operation(summary = "Obtener todos los parques")
-    @ApiResponse(responseCode = "200", description = "Lista recuperada exitosamente")
+    @Operation(summary = "Obtener todos los parques con filtros opcionales")
+    @ApiResponse(responseCode = "200", description = "Lista filtrada recuperada exitosamente")
     @GetMapping
-    public ResponseEntity<List<ParqueResponse>> listar() {
-        return ResponseEntity.ok(parqueService.listar());
+    public ResponseEntity<List<ParqueResponse>> listar(
+            @RequestParam(required = false) String nombre,
+            @RequestParam(required = false) TipoParque tipoParque,
+            @RequestParam(required = false) String propietario) {
+
+        List<ParqueResponse> parques = parqueService.listar(nombre, tipoParque, propietario);
+        return ResponseEntity.ok(parques);
     }
 
     @Operation(summary = "Obtener un parque por su ID")
