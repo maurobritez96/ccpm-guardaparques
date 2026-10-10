@@ -1,0 +1,9 @@
+# ==========================================
+# RAÍZ: SISTEMA OPERATIVO Y EDITORES
+# ==========================================
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+*.log
