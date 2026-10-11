@@ -34,6 +34,21 @@ const Parques = () => {
     parqueService.listar().then(data => setParques(data)).catch(err => console.error(err));
   }, []);
 
+  const handleEliminar = async (id: number, e: React.MouseEvent) => {
+      e.stopPropagation();
+      if (window.confirm('¿Estás seguro de que deseas eliminar este parque?')) {
+        try {
+          await parqueService.eliminarPorId(id);
+          const data = await parqueService.listar();
+          setParques(data);
+        } catch (err) {
+          console.error("Error al eliminar parque:", err);
+          alert("No se pudo eliminar el registro.");
+        }
+      }
+    };
+  
+
   // Filtrado básico por búsqueda
   const filteredParques = parques.filter(p => 
     p.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -116,7 +131,7 @@ const Parques = () => {
                       color="error" 
                       size="small" 
                       title="Eliminar"
-                      onClick={() => alert(`Eliminar parque ID: ${parque.id}`)}
+                      onClick={(e) => handleEliminar(parque.id, e)}
                     >
                       <DeleteIcon />
                     </IconButton>
