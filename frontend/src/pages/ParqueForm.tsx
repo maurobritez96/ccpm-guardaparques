@@ -1,0 +1,261 @@
+import React, { useEffect, useState } from 'react';
+import { 
+  Box, 
+  Typography, 
+  Card, 
+  CardContent, 
+  Button, 
+  Grid, 
+  TextField, 
+  MenuItem, 
+  CircularProgress, 
+  Alert 
+} from '@mui/material';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import SaveIcon from '@mui/icons-material/Save';
+import { useParams, useNavigate } from 'react-router-dom';
+import { parqueService } from '../services/ParqueService';
+import type { ParqueRequest } from '../types/ParquesTypes';
+
+// Opciones para el enum TipoParque
+const TIPOS_PARQUE = [
+  { value: 'PROVINCIAL', label: 'Provincial' },
+  { value: 'NACIONAL', label: 'Nacional' },
+  { value: 'PRIVADO', label: 'Privado' },
+];
+
+
+const initialFormData: ParqueRequest = {
+    tipoParque: 'PROVINCIAL',
+    nombre: '',
+    fechaInauguracion: '',
+    domicilio: '',
+    latitud: 0,
+    longitud: 0,
+    cantidadEspecies: 0,
+    propietario: '',
+};
+
+const ParqueForm = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const isEditing = Boolean(id); // Boolean recibe un id porque si es undefined, será false, y si tiene valor, será true.
+
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState<ParqueRequest>(initialFormData);
+
+  useEffect(() => {
+    if (isEditing && id) {
+      const cargarDatosParque = async () => {
+        try {
+          setLoading(true);
+          
+          const data = await parqueService.buscarPorId(Number(id));
+          setFormData(data);
+        } catch (err) {
+          console.error("Error al cargar parque para editar:", err);
+          setError("No se pudieron cargar los datos del parque.");
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      cargarDatosParque();
+    }
+  }, [isEditing, id]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setLoading(true);
+      if (isEditing) {
+        await parqueService.actualizarPorId(Number(id), formData);
+        alert('Parque actualizado con éxito');
+        navigate(`/parques/${id}`);
+      } else {
+        await parqueService.registrar(formData);
+        alert('Parque creado con éxito');
+        navigate('/parques');
+      }
+    } catch (err) {
+      console.error("Error al guardar el parque:", err);
+      setError("Ocurrió un error al intentar guardar los datos.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading && isEditing) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  return (
+    <Box sx={{ maxWidth: 900, mx: 'auto', pb: 4 }}>
+      {/* Botón Volver */}
+      <Button 
+        startIcon={<ArrowBackIcon />} 
+        onClick={() => navigate('/parques')}
+        sx={{ mb: 3, color: '#555' }}
+      >
+        Volver al listado
+      </Button>
+
+      <Card sx={{ boxShadow: 2, borderRadius: 2 }}>
+        <CardContent sx={{ p: 4 }}>
+          <Typography variant="h5" sx={{ fontWeight: 'bold', mb: 3, color: '#333' }}>
+            {isEditing ? `Editar Parque (ID: ${id})` : 'Registrar Nuevo Parque'}
+          </Typography>
+
+          {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
+
+          <form onSubmit={handleSubmit}>
+            <Grid container spacing={3}>
+              {/* Nombre */}
+              <Grid item xs={12} sm={8}>
+                <TextField
+                  fullWidth
+                  label="Nombre del Parque"
+                  name="nombre"
+                  value={formData.nombre}
+                  onChange={handleChange}
+                  required
+                />
+              </Grid>
+
+              {/* Tipo de Parque */}
+              <Grid item xs={12} sm={4}>
+                <TextField
+                  fullWidth
+                  select
+                  label="Tipo de Parque"
+                  name="tipoParque"
+                  value={formData.tipoParque}
+                  onChange={handleChange}
+                  required
+                >
+                  {TIPOS_PARQUE.map((option) => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              </Grid>
+
+              {/* Domicilio */}
+              <Grid item xs={12} sm={8}>
+                <TextField
+                  fullWidth
+                  label="Ubicación"
+                  name="domicilio"
+                  value={formData.domicilio}
+                  onChange={handleChange}
+                  required
+                />
+              </Grid>
+
+              {/* Fecha de Inauguración */}
+              <Grid item xs={12} sm={4}>
+                <TextField
+                  fullWidth
+                  type="date"
+                  label="Fecha de Inauguración"
+                  name="fechaInauguracion"
+                  slotProps={{ inputLabel: { shrink: true } }}
+                  value={formData.fechaInauguracion}
+                  onChange={handleChange}
+                  required
+                />
+              </Grid>
+
+              {/* Latitud */}
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  fullWidth
+                  type="number"
+                  slotProps={{ htmlInput: { step: 'any' } }}
+                  label="Latitud"
+                  name="latitud"
+                  value={formData.latitud}
+                  onChange={handleChange}
+                  required
+                />
+              </Grid>
+
+              {/* Longitud */}
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  fullWidth
+                  type="number"
+                  slotProps={{ htmlInput: { step: 'any' } }}
+                  label="Longitud"
+                  name="longitud"
+                  value={formData.longitud}
+                  onChange={handleChange}
+                  required
+                />
+              </Grid>
+
+              {/* Cantidad de Especies */}
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  fullWidth
+                  type="number"
+                  label="Cantidad de Especies"
+                  name="cantidadEspecies"
+                  value={formData.cantidadEspecies}
+                  onChange={handleChange}
+                  required
+                />
+              </Grid>
+
+              {/* Propietario */}
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  fullWidth
+                  label="Propietario / Jurisdicción"
+                  name="propietario"
+                  value={formData.propietario}
+                  onChange={handleChange}
+                  required
+                />
+              </Grid>
+
+              {/* Botones de Acción */}
+              <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 2 }}>
+                <Button 
+                  variant="outlined" 
+                  color="inherit" 
+                  onClick={() => navigate('/parques')}
+                >
+                  Cancelar
+                </Button>
+                <Button 
+                  type="submit" 
+                  variant="contained" 
+                  startIcon={<SaveIcon />}
+                  sx={{ backgroundColor: '#2e7d32', '&:hover': { backgroundColor: '#1b5e20' } }}
+                  disabled={loading}
+                >
+                  {isEditing ? 'Guardar Cambios' : 'Registrar Parque'}
+                </Button>
+              </Grid>
+            </Grid>
+          </form>
+        </CardContent>
+      </Card>
+    </Box>
+  );
+}
+
+export default ParqueForm;
