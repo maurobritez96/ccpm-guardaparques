@@ -3,8 +3,9 @@ import './App.css'
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Guardaparques from './pages/Guardaparques';
 import Parques from './pages/Parques';
-import { Dashboard } from '@mui/icons-material';
+
 import Layout from './pages/Layout';
+import Dashboard from './pages/Dashboard';
 
 function App() {
   return (
