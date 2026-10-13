@@ -1,5 +1,5 @@
 import { Card, CardContent, Typography, Box } from '@mui/material';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, Label, ResponsiveContainer, CartesianGrid } from 'recharts';
 import type { ConteoItemResponse } from "../../types/DashboardType";
 
 
@@ -31,15 +31,25 @@ const ChartParquesPorTipo = ({ data }: ChartParquesPorTipoProps) => {
               />
               
               {/* Eje Y numérico para las cantidades */}
-              <YAxis allowDecimals={false} />
+              
+              <YAxis allowDecimals={false} >
+                <Label 
+                  value="Cantidad de Parques" 
+                  angle={-90} 
+                  position="insideLeft" 
+                  style={{ textAnchor: 'middle', fill: '#666', fontSize: 14, fontWeight: 500 }} 
+                  offset={15}
+                />
+              </YAxis>
               
               <Tooltip />
-              
               {/* Barra vertical con bordes redondeados arriba y etiqueta de valor */}
               <Bar 
-                dataKey="cantidad" 
+                dataKey="cantidad"
+                name="Cantidad de Parques"
                 fill="#1976d2" 
                 radius={[4, 4, 0, 0]} 
+                barSize={50}
                 label={{ position: 'top', fill: '#666', fontSize: 14 }}
               />
             </BarChart>
