@@ -6,14 +6,30 @@ interface ChartParquesProps {
   data?: ConteoItemResponse[];
 }
 
-// Función para abreviar los tipos de parques al inicio del texto
+// Función para abreviar dinámicamente el nombre del parque si supera los 13 caracteres
 const abreviarNombreParque = (nombre: string): string => {
   if (!nombre) return '';
-  return nombre
-    .replace(/^Parque Nacional\b/i, 'P. N.')
-    .replace(/^Parque Provincial\b/i, 'P. P.')
-    .replace(/^Reserva Natural\b/i, 'R. N.')
-    .replace(/^Reserva Privada\b/i, 'R. P.');
+  
+  // Si ya tiene 13 caracteres o menos, se devuelve tal cual
+  if (nombre.length <= 13) {
+    return nombre;
+  }
+
+  const palabras = nombre.split(' ');
+  const palabrasModificadas = [...palabras];
+
+  for (let indice = 0; indice < palabrasModificadas.length; indice++) {
+    if (palabrasModificadas.join(' ').length <= 14) {
+      break;
+    }
+
+    const palabraOriginal = palabras[indice];
+    if (palabraOriginal.length > 0) {
+      palabrasModificadas[indice] = `${palabraOriginal[0]}.`;
+    }
+  }
+
+  return palabrasModificadas.join(' ');
 };
 
 const ChartGuardaparquesPorParques = ({ data }: ChartParquesProps) => {
@@ -56,19 +72,17 @@ const ChartGuardaparquesPorParques = ({ data }: ChartParquesProps) => {
               </XAxis>
 
               {/* Usamos dataKey="etiquetaCorta" para mostrar las abreviaturas en el eje Y */}
-              {/* Ampliamos el width a 160 para que no se encimen y se lean perfecto */}
               <YAxis 
                 dataKey="etiquetaCorta" 
                 type="category" 
                 tick={{ fontSize: 13 }}
-                width={80}
+                width={90}
               />
               
               {/* Tooltip personalizado para mostrar el nombre completo original */}
               <Tooltip 
                 formatter={(value) => [value, 'Cantidad de Guardaparques']}
                 labelFormatter={(label, payload) => {
-                  // Si encuentra el dato, muestra el nombre completo guardado originalmente
                   if (payload && payload.length > 0) {
                     return payload[0].payload.etiquetaOriginal;
                   }
@@ -90,6 +104,6 @@ const ChartGuardaparquesPorParques = ({ data }: ChartParquesProps) => {
       </CardContent>
     </Card>
   );
-}
+};
 
 export default ChartGuardaparquesPorParques;
