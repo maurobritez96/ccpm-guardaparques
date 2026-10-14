@@ -50,3 +50,10 @@ INSERT INTO guardaparques (apellido, nombre, dni, titulo, sexo, telefono, email,
 -- Parque Provincial Piñalito (ID 10) - 2 guardaparques
 ('Ramírez', 'Sergio David', '31999444', 'Técnico Superior en Guardaparques', 'MASCULINO', '+5493757466778', 'sergio.ramirez@misiones.gob.ar', '1985-09-09', 'San Antonio', 'San Antonio', 'Ruta 16 Km 8', 10),
 ('Villalba', 'Romina Anahí', '37444222', 'Técnica en Recursos Naturales', 'FEMENINO', '+5493757488990', 'romina.villalba@misiones.gob.ar', '1992-07-21', 'San Antonio', 'San Antonio', 'B° San Juan', 10);
+
+
+-- Sincronizar secuencia de parques (asumiendo que la secuencia se llama parques_id_seq)
+SELECT setval('parques_id_seq', (SELECT MAX(id) FROM parques));
+
+-- Sincronizar secuencia de guardaparques (asumiendo que la secuencia se llama guardaparques_id_seq)
+SELECT setval('guardaparques_id_seq', (SELECT MAX(id) FROM guardaparques));
