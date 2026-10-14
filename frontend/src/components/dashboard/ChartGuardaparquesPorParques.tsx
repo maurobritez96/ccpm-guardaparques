@@ -10,20 +10,28 @@ interface ChartParquesProps {
 const abreviarNombreParque = (nombre: string): string => {
   if (!nombre) return '';
   
-  // Si ya tiene 13 caracteres o menos, se devuelve tal cual
-  if (nombre.length <= 13) {
-    return nombre;
+  // 1. Si contiene paréntesis, eliminamos el paréntesis y todo lo que esté después
+  const indiceParentesis = nombre.indexOf('(');
+  const nombreSinParentesis = indiceParentesis !== -1 
+    ? nombre.substring(0, indiceParentesis).trim() 
+    : nombre;
+
+  // 2. Si el texto limpio ya tiene 14 caracteres o menos, se devuelve tal cual
+  if (nombreSinParentesis.length <= 14) {
+    return nombreSinParentesis;
   }
 
-  const palabras = nombre.split(' ');
+  const palabras = nombreSinParentesis.split(' ');
   const palabrasModificadas = [...palabras];
 
   for (let indice = 0; indice < palabrasModificadas.length; indice++) {
+    // Si la longitud total actual ya es menor o igual a 14, dejamos de abreviar
     if (palabrasModificadas.join(' ').length <= 14) {
       break;
     }
 
     const palabraOriginal = palabras[indice];
+    // Reemplazamos la palabra por su inicial con un punto
     if (palabraOriginal.length > 0) {
       palabrasModificadas[indice] = `${palabraOriginal[0]}.`;
     }
@@ -49,13 +57,12 @@ const ChartGuardaparquesPorParques = ({ data }: ChartParquesProps) => {
           Guardaparques por Parque
         </Typography>
         
-        {/* Aumentamos la altura a 520 para dar buen espacio vertical a los 10 elementos */}
         <Box sx={{ width: '100%', height: 520 }}>
           <ResponsiveContainer>
             <BarChart 
               data={sortedData} 
               layout="vertical"
-              margin={{ top: 10, right: 30, left: 20, bottom: 40 }}
+              margin={{ top: 10, right: 30, left: 0, bottom: 40 }}
             >
               <CartesianGrid strokeDasharray="3 3" horizontal={false} />
 
@@ -71,7 +78,6 @@ const ChartGuardaparquesPorParques = ({ data }: ChartParquesProps) => {
                 />
               </XAxis>
 
-              {/* Usamos dataKey="etiquetaCorta" para mostrar las abreviaturas en el eje Y */}
               <YAxis 
                 dataKey="etiquetaCorta" 
                 type="category" 
