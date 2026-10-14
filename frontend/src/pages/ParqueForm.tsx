@@ -101,15 +101,17 @@ const ParqueForm = () => {
   }
 
   return (
-    <Box sx={{ maxWidth: 900, mx: 'auto', pb: 4 }}>
-      {/* Botón Volver */}
-      <Button 
-        startIcon={<ArrowBackIcon />} 
-        onClick={() => navigate('/parques')}
-        sx={{ mb: 3, color: '#555' }}
-      >
-        Volver al listado
-      </Button>
+    <Box sx={{ maxWidth: 900, mx: 'auto', pb: 4, px: { xs: 2, md: 0 } }}>
+      {/* Contenedor flex para alinear el botón a la izquierda */}
+      <Box sx={{ display: 'flex', justifyContent: 'flex-start', mb: 3 }}>
+        <Button 
+                startIcon={<ArrowBackIcon />} 
+                onClick={() => navigate('/parques')}
+                sx={{ color: '#555' }}
+            >
+                Volver
+            </Button>
+      </Box>
 
       <Card sx={{ boxShadow: 2, borderRadius: 2 }}>
         <CardContent sx={{ p: 4 }}>
@@ -122,7 +124,7 @@ const ParqueForm = () => {
           <form onSubmit={handleSubmit}>
             <Grid container spacing={3}>
               {/* Nombre */}
-              <Grid item xs={12} sm={8}>
+              <Grid size={{xs:12, sm:12}}>
                 <TextField
                   fullWidth
                   label="Nombre del Parque"
@@ -134,7 +136,7 @@ const ParqueForm = () => {
               </Grid>
 
               {/* Tipo de Parque */}
-              <Grid item xs={12} sm={4}>
+              <Grid size={{xs:12, sm:4}}>
                 <TextField
                   fullWidth
                   select
@@ -153,7 +155,7 @@ const ParqueForm = () => {
               </Grid>
 
               {/* Domicilio */}
-              <Grid item xs={12} sm={8}>
+              <Grid size={{xs:12, sm:4}}>
                 <TextField
                   fullWidth
                   label="Ubicación"
@@ -165,7 +167,7 @@ const ParqueForm = () => {
               </Grid>
 
               {/* Fecha de Inauguración */}
-              <Grid item xs={12} sm={4}>
+              <Grid size={{xs:12, sm:4}}>
                 <TextField
                   fullWidth
                   type="date"
@@ -179,7 +181,7 @@ const ParqueForm = () => {
               </Grid>
 
               {/* Latitud */}
-              <Grid item xs={12} sm={6}>
+              <Grid size={{xs:12, sm:6}}>
                 <TextField
                   fullWidth
                   type="number"
@@ -193,7 +195,7 @@ const ParqueForm = () => {
               </Grid>
 
               {/* Longitud */}
-              <Grid item xs={12} sm={6}>
+              <Grid size={{xs:12, sm:6}}>
                 <TextField
                   fullWidth
                   type="number"
@@ -207,7 +209,7 @@ const ParqueForm = () => {
               </Grid>
 
               {/* Cantidad de Especies */}
-              <Grid item xs={12} sm={6}>
+              <Grid size={{xs:12, sm:6}}>
                 <TextField
                   fullWidth
                   type="number"
@@ -220,7 +222,7 @@ const ParqueForm = () => {
               </Grid>
 
               {/* Propietario */}
-              <Grid item xs={12} sm={6}>
+              <Grid size={{xs:12, sm:6}}>
                 <TextField
                   fullWidth
                   label="Propietario / Jurisdicción"
@@ -232,7 +234,7 @@ const ParqueForm = () => {
               </Grid>
 
               {/* Botones de Acción */}
-              <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 2 }}>
+              <Grid size={{xs:12}} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 2 }}>
                 <Button 
                   variant="outlined" 
                   color="inherit" 

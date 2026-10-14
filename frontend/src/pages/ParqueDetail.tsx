@@ -45,7 +45,7 @@ const ParqueDetail = () => {
         };
 
         if (id) {
-        cargarParque();
+            cargarParque();
         }
         
     }, [id]);
@@ -65,52 +65,52 @@ const ParqueDetail = () => {
 
     if (loading) {
         return (
-        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}>
-            <CircularProgress />
-        </Box>
+            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}>
+                <CircularProgress />
+            </Box>
         );
     }
 
     if (error || !parque) {
         return (
-        <Box sx={{ mt: 4 }}>
-            <Alert severity="error">{error || "No se encontró el parque solicitado."}</Alert>
-            <Button startIcon={<ArrowBackIcon />} sx={{ mt: 2 }} onClick={() => navigate('/parques')}>
-            Volver al listado
-            </Button>
-        </Box>
+            <Box sx={{ mt: 4 }}>
+                <Alert severity="error">{error || "No se encontró el parque solicitado."}</Alert>
+                <Button startIcon={<ArrowBackIcon />} sx={{ mt: 2 }} onClick={() => navigate('/parques')}>
+                Volver al listado
+                </Button>
+            </Box>
         );
     }
 
   return (
     <Box>
-        {/* Cabecera con Botón de Retorno y Acciones */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+        {/* Cabecera con Botón de Retorno y Acciones Responsiva */}
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
             <Button 
                 startIcon={<ArrowBackIcon />} 
                 onClick={() => navigate('/parques')}
                 sx={{ color: '#555' }}
-                >
-                Volver a Parques
+            >
+                Volver
             </Button>
             
-            <Box sx={{ display: 'flex', gap: 2 }}>
-            <Button 
-                variant="contained" 
-                startIcon={<EditIcon />}
-                sx={{ backgroundColor: '#1976d2', '&:hover': { backgroundColor: '#115293' } }}
-                onClick={() => navigate(`/parques/${parque.id}/editar`)}
+            <Box sx={{ display: 'flex', gap: 1 }}>
+                <Button 
+                    variant="contained" 
+                    startIcon={<EditIcon />}
+                    sx={{ backgroundColor: '#1976d2', '&:hover': { backgroundColor: '#115293' } }}
+                    onClick={() => navigate(`/parques/${parque.id}/editar`)}
                 >
-                Editar
-            </Button>
-            <Button 
-                variant="outlined" 
-                color="error" 
-                startIcon={<DeleteIcon />}
-                onClick={handleDelete}
-            >
-                Eliminar
-            </Button>
+                    <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Editar</Box>
+                </Button>
+                <Button 
+                    variant="outlined" 
+                    color="error" 
+                    startIcon={<DeleteIcon />}
+                    onClick={handleDelete}
+                >
+                    <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Eliminar</Box>
+                </Button>
             </Box>
         </Box>
 
@@ -118,12 +118,9 @@ const ParqueDetail = () => {
         <Card sx={{ boxShadow: 2, borderRadius: 2, p: { xs: 2, md: 4 } }}>
             <CardContent>
             {/* Título y Tipo de Parque */}
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2, mb: 3 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-around', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2, mb: 3 }}>
                     <Box>
-                        <Typography variant="overline" color="text.secondary" sx={{ fontWeight: 'bold' }}>
-                            ID de Registro: #{parque.id}
-                        </Typography>
-                        <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#333' }}>
+                        <Typography variant="h5" sx={{ fontWeight: 'bold', color: '#333' }}>
                             {parque.nombre}
                         </Typography>
                     </Box>
@@ -136,66 +133,75 @@ const ParqueDetail = () => {
 
                 <Divider sx={{ my: 3 }} />
 
-                {/* Grilla con todas las propiedades organizadas */}
+                {/* Grilla Principal: Izquierda (Propiedades) y Derecha (Mapa) */}
                 <Grid container spacing={4}>
-                    {/* Domicilio */}
-                    <Grid item xs={12} sm={6} md={4}>
-                        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                            <LocationOnIcon color="action" sx={{ mt: 0.5 }} />
-                            <Box>
-                                <Typography variant="subtitle2" color="text.secondary">Domicilio / Ubicación</Typography>
-                                <Typography variant="body1" sx={{ fontWeight: '500' }}>{parque.domicilio}</Typography>
-                            </Box>
-                        </Box>
+                    {/* Columna Izquierda: Información detallada */}
+                    <Grid size={{ xs: 12, md: 7 }}>
+                        <Grid container spacing={3}>
+                            {/* Domicilio */}
+                            <Grid size={{ xs: 12, sm: 6 }}>
+                                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
+                                    <LocationOnIcon color="action" sx={{ mt: 0.5 }} />
+                                    <Box>
+                                        <Typography variant="subtitle2" color="textSecondary">Ubicación</Typography>
+                                        <Typography variant="body1" sx={{ fontWeight: '500' }}>{parque.domicilio}</Typography>
+                                    </Box>
+                                </Box>
+                            </Grid>
+
+                            {/* Fecha de Inauguración */}
+                            <Grid size={{ xs: 12, sm: 6 }}>
+                                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
+                                    <CalendarTodayIcon color="action" sx={{ mt: 0.5 }} />
+                                    <Box>
+                                        <Typography variant="subtitle2" color="textSecondary">Fecha de Inauguración</Typography>
+                                        <Typography variant="body1" sx={{ fontWeight: '500' }}>{parque.fechaInauguracion}</Typography>
+                                    </Box>
+                                </Box>
+                            </Grid>
+
+                            {/* Cantidad de Especies */}
+                            <Grid size={{ xs: 12, sm: 6 }}>
+                                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
+                                    <ForestIcon color="action" sx={{ mt: 0.5 }} />
+                                    <Box>
+                                        <Typography variant="subtitle2" color="textSecondary">Cantidad de Especies</Typography>
+                                        <Typography variant="body1" sx={{ fontWeight: '500' }}>{parque.cantidadEspecies} especies</Typography>
+                                    </Box>
+                                </Box>
+                            </Grid>
+
+                            {/* Propietario */}
+                            <Grid size={{ xs: 12, sm: 6 }}>
+                                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
+                                    <PersonIcon color="action" sx={{ mt: 0.5 }} />
+                                    <Box>
+                                        <Typography variant="subtitle2" color="textSecondary">Propietario / Jurisdicción</Typography>
+                                        <Typography variant="body1" sx={{ fontWeight: '500' }}>{parque.propietario}</Typography>
+                                    </Box>
+                                </Box>
+                            </Grid>
+                        </Grid>
                     </Grid>
 
-                    {/* Fecha de Inauguración */}
-                    <Grid item xs={12} sm={6} md={4}>
-                        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                            <CalendarTodayIcon color="action" sx={{ mt: 0.5 }} />
-                            <Box>
-                                <Typography variant="subtitle2" color="text.secondary">Fecha de Inauguración</Typography>
-                                <Typography variant="body1" sx={{ fontWeight: '500' }}>{parque.fechaInauguracion}</Typography>
-                            </Box>
-                        </Box>
-                    </Grid>
-
-                    {/* Cantidad de Especies */}
-                    <Grid item xs={12} sm={6} md={4}>
-                        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                            <ForestIcon color="action" sx={{ mt: 0.5 }} />
-                            <Box>
-                                <Typography variant="subtitle2" color="text.secondary">Cantidad de Especies Registradas</Typography>
-                                <Typography variant="body1" sx={{ fontWeight: '500' }}>{parque.cantidadEspecies} especies</Typography>
-                            </Box>
-                        </Box>
-                    </Grid>
-
-                    {/* Propietario */}
-                    <Grid item xs={12} sm={6} md={4}>
-                        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                            <PersonIcon color="action" sx={{ mt: 0.5 }} />
-                            <Box>
-                                <Typography variant="subtitle2" color="text.secondary">Propietario / Jurisdicción</Typography>
-                                <Typography variant="body1" sx={{ fontWeight: '500' }}>{parque.propietario}</Typography>
-                            </Box>
-                        </Box>
-                    </Grid>
-
-                    {/* Coordenadas Geográficas (Latitud y Longitud) */}
-                    <Grid item xs={12} sm={12} md={8}>
-                        <Box sx={{ p: 2, backgroundColor: '#f9f9f9', borderRadius: 2, border: '1px solid #eee' }}>
+                    {/* Columna Derecha: Mapa embebido */}
+                    <Grid size={{ xs: 12, md: 5 }}>
+                        <Box sx={{ p: 2, backgroundColor: '#f9f9f9', borderRadius: 2, border: '1px solid #eee', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                             <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                            Coordenadas Geográficas
+                                Mapa de Ubicación
                             </Typography>
-                            <Box sx={{ display: 'flex', gap: 4 }}>
-                                <Typography variant="body2">
-                                    <strong>Latitud:</strong> {parque.latitud}
-                                </Typography>
-                                <Typography variant="body2">
-                                    <strong>Longitud:</strong> {parque.longitud}
-                                </Typography>
+                            <Box sx={{ width: '100%', height: { xs: '220px', md: '100%' }, minHeight: '220px', borderRadius: 2, overflow: 'hidden', mt: 1 }}>
+                                <iframe
+                                    width="100%"
+                                    height="100%"
+                                    style={{ border: 0 }}
+                                    loading="lazy"
+                                    src={`https://www.openstreetmap.org/export/embed.html?bbox=${parque.longitud - 0.01},${parque.latitud - 0.01},${parque.longitud + 0.01},${parque.latitud + 0.01}&layer=mapnik&marker=${parque.latitud},${parque.longitud}`}
+                                />
                             </Box>
+                            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
+                                Lat: {parque.latitud} | Long: {parque.longitud}
+                            </Typography>
                         </Box>
                     </Grid>
                 </Grid>
@@ -205,4 +211,4 @@ const ParqueDetail = () => {
   )
 }
 
-export default ParqueDetail
+export default ParqueDetail;

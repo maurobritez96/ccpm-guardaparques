@@ -85,7 +85,7 @@ const Parques = () => {
   return (
     <Box sx={{ p: { xs: 1, md: 3 } }}>
       {/* Cabecera */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
         <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#333', fontSize: { xs: '1.5rem', md: '2.125rem' } }}>
           Gestión de Parques
         </Typography>
@@ -101,8 +101,8 @@ const Parques = () => {
 
       {/* Panel de Filtros Combinados */}
       <Paper component="form" onSubmit={handleSearchSubmit} sx={{ p: 2, mb: 3, boxShadow: 1, borderRadius: 2 }}>
-        <Grid container spacing={2} alignItems="center">
-          <Grid item xs={12} md={4}>
+        <Grid container spacing={2} sx={{ alignItems: 'center' }}>
+          <Grid size={{xs:12, md:4}}>
             <TextField
               fullWidth
               size="small"
@@ -121,9 +121,9 @@ const Parques = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={3}>
+          <Grid size={{xs:12, md:2}}>
             <FormControl fullWidth size="small">
-              <InputLabel>Tipo de Parque</InputLabel>
+              <InputLabel>Tipo</InputLabel>
               <Select
                 value={filtroTipo}
                 label="Tipo de Parque"
@@ -136,19 +136,19 @@ const Parques = () => {
               </Select>
             </FormControl>
           </Grid>
-          <Grid item xs={12} md={3}>
+          <Grid size={{xs:12, md:3}}>
             <TextField
               fullWidth
               size="small"
               label="Filtrar por propietario"
-              placeholder="Ej. Estado..."
+              placeholder="Ej. APN..."
               value={filtroPropietario}
               onChange={(e) => setFiltroPropietario(e.target.value)}
             />
           </Grid>
-          <Grid item xs={12} md={2} sx={{ display: 'flex', gap: 1 }}>
+          <Grid size={{xs:12, md:3}} sx={{ display: 'flex', gap: 1 }}>
             <Button type="submit" variant="contained" size="medium" fullWidth sx={{ backgroundColor: '#1976d2' }}>
-              Filtrar
+              Buscar
             </Button>
             <Button type="button" variant="outlined" color="inherit" size="medium" onClick={limpiarFiltros} title="Limpiar filtros">
               <ClearIcon />
