@@ -13,112 +13,179 @@ import {
   IconButton, 
   TextField,
   InputAdornment, 
-  Chip
+  Chip,
+  Grid,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import SearchIcon from '@mui/icons-material/Search';
 import VisibilityIcon from '@mui/icons-material/Visibility';
-import { useNavigate } from 'react-router-dom';
 import DeleteIcon from '@mui/icons-material/Delete';
-import type { ParqueResponse } from '../types/ParquesTypes';
+import ClearIcon from '@mui/icons-material/Clear';
+import { useNavigate } from 'react-router-dom';
+import type { ParqueResponse, TipoParque } from '../types/ParquesTypes';
 import { parqueService } from '../services/ParqueService';
-
 
 const Parques = () => {
   const navigate = useNavigate();
   const [parques, setParques] = useState<ParqueResponse[]>([]);
 
-  const [searchTerm, setSearchTerm] = useState('');
+  // Estados para los filtros combinados
+  const [filtroNombre, setFiltroNombre] = useState('');
+  const [filtroTipo, setFiltroTipo] = useState<TipoParque | ''>('');
+  const [filtroPropietario, setFiltroPropietario] = useState('');
+
+  // Cargar datos iniciales o aplicando filtros al backend
+  const cargarParques = async () => {
+    try {
+      const data = await parqueService.listar(
+        filtroNombre || undefined, 
+        filtroTipo || undefined, 
+        filtroPropietario || undefined
+      );
+      setParques(data);
+    } catch (err) {
+      console.error("Error al listar parques:", err);
+    }
+  };
 
   useEffect(() => {
-    parqueService.listar().then(data => setParques(data)).catch(err => console.error(err));
-  }, []);
+    cargarParques();
+  }, [filtroTipo]); // Recarga automática al cambiar el select de tipo
+
+  // Búsqueda con retardo o al presionar buscar / Enter
+  const handleSearchSubmit = (e: React.SyntheticEvent) => {
+    e.preventDefault();
+    cargarParques();
+  };
+
+  const limpiarFiltros = () => {
+    setFiltroNombre('');
+    setFiltroTipo('');
+    setFiltroPropietario('');
+    parqueService.listar().then(data => setParques(data));
+  };
 
   const handleEliminar = async (id: number, e: React.MouseEvent) => {
-      e.stopPropagation();
-      if (window.confirm('¿Estás seguro de que deseas eliminar este parque?')) {
-        try {
-          await parqueService.eliminarPorId(id);
-          const data = await parqueService.listar();
-          setParques(data);
-        } catch (err) {
-          console.error("Error al eliminar parque:", err);
-          alert("No se pudo eliminar el registro.");
-        }
+    e.stopPropagation();
+    if (window.confirm('¿Estás seguro de que deseas eliminar este parque?')) {
+      try {
+        await parqueService.eliminarPorId(id);
+        cargarParques();
+      } catch (err) {
+        console.error("Error al eliminar parque:", err);
+        alert("No se pudo eliminar el registro.");
       }
-    };
-  
-
-  // Filtrado básico por búsqueda
-  const filteredParques = parques.filter(p => 
-    p.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.tipoParque.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+    }
+  };
 
   return (
-    <Box>
+    <Box sx={{ p: { xs: 1, md: 3 } }}>
       {/* Cabecera */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#333' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
+        <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#333', fontSize: { xs: '1.5rem', md: '2.125rem' } }}>
           Gestión de Parques
         </Typography>
         <Button 
           variant="contained" 
           startIcon={<AddIcon />}
           sx={{ backgroundColor: '#2e7d32', '&:hover': { backgroundColor: '#1b5e20' } }}
-          onClick={() => navigate('/parques/nuevo')} // Redirige a formulario de creación
+          onClick={() => navigate('/parques/nuevo')}
         >
           Nuevo Parque
         </Button>
       </Box>
 
-      {/* Buscador */}
-      <Paper sx={{ p: 2, mb: 3, boxShadow: 1, borderRadius: 2 }}>
-        <TextField
-          fullWidth
-          size="small"
-          placeholder="Buscar parque por nombre o domicilio..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon color="action" />
-                </InputAdornment>
-              ),
-            },
-          }}
-        />
+      {/* Panel de Filtros Combinados */}
+      <Paper component="form" onSubmit={handleSearchSubmit} sx={{ p: 2, mb: 3, boxShadow: 1, borderRadius: 2 }}>
+        <Grid container spacing={2} alignItems="center">
+          <Grid item xs={12} md={4}>
+            <TextField
+              fullWidth
+              size="small"
+              label="Filtrar por nombre"
+              placeholder="Ej. Iguazú..."
+              value={filtroNombre}
+              onChange={(e) => setFiltroNombre(e.target.value)}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon color="action" />
+                    </InputAdornment>
+                  ),
+                }
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <FormControl fullWidth size="small">
+              <InputLabel>Tipo de Parque</InputLabel>
+              <Select
+                value={filtroTipo}
+                label="Tipo de Parque"
+                onChange={(e) => setFiltroTipo(e.target.value as TipoParque | '')}
+              >
+                <MenuItem value=""><em>Todos</em></MenuItem>
+                <MenuItem value="NACIONAL">Nacional</MenuItem>
+                <MenuItem value="PROVINCIAL">Provincial</MenuItem>
+                <MenuItem value="PRIVADO">Privado</MenuItem>
+              </Select>
+            </FormControl>
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <TextField
+              fullWidth
+              size="small"
+              label="Filtrar por propietario"
+              placeholder="Ej. Estado..."
+              value={filtroPropietario}
+              onChange={(e) => setFiltroPropietario(e.target.value)}
+            />
+          </Grid>
+          <Grid item xs={12} md={2} sx={{ display: 'flex', gap: 1 }}>
+            <Button type="submit" variant="contained" size="medium" fullWidth sx={{ backgroundColor: '#1976d2' }}>
+              Filtrar
+            </Button>
+            <Button type="button" variant="outlined" color="inherit" size="medium" onClick={limpiarFiltros} title="Limpiar filtros">
+              <ClearIcon />
+            </Button>
+          </Grid>
+        </Grid>
       </Paper>
 
-      {/* Tabla limpia y resumida */}
-      <TableContainer component={Paper} sx={{ boxShadow: 2, borderRadius: 2 }}>
+      {/* Tabla Responsiva y Resumida */}
+      <TableContainer component={Paper} sx={{ boxShadow: 2, borderRadius: 2, overflowX: 'auto' }}>
         <Table aria-label="tabla de parques">
           <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
             <TableRow>
               <TableCell sx={{ fontWeight: 'bold' }}>Nombre</TableCell>
               <TableCell sx={{ fontWeight: 'bold' }}>Tipo</TableCell>
-              <TableCell sx={{ fontWeight: 'bold' }}>Domicilio</TableCell>
+              {/* Oculto en celulares para evitar scroll horizontal */}
+              <TableCell sx={{ fontWeight: 'bold', display: { xs: 'none', sm: 'table-cell' } }}>Domicilio</TableCell>
+              <TableCell sx={{ fontWeight: 'bold', display: { xs: 'none', md: 'table-cell' } }}>Propietario</TableCell>
               <TableCell align="right" sx={{ fontWeight: 'bold' }}>Acciones</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {filteredParques.length > 0 ? (
-              filteredParques.map((parque) => (
+            {parques.length > 0 ? (
+              parques.map((parque) => (
                 <TableRow key={parque.id} hover>
                   <TableCell sx={{ fontWeight: '500' }}>{parque.nombre}</TableCell>
                   <TableCell>
                     <Chip 
                       label={parque.tipoParque} 
                       size="small" 
-                      color={parque.tipoParque === 'NACIONAL' ? 'primary' : 'success'} 
+                      color={parque.tipoParque === 'NACIONAL' ? 'primary' : parque.tipoParque === 'PROVINCIAL' ? 'success' : 'warning'} 
                       variant="outlined"
                     />
                   </TableCell>
-                  <TableCell>{parque.domicilio}</TableCell>
+                  <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>{parque.domicilio}</TableCell>
+                  <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>{parque.propietario}</TableCell>
                   <TableCell align="right">
-                    {/* Botón para ver el detalle y editar */}
                     <IconButton 
                       color="primary" 
                       size="small" 
@@ -140,8 +207,8 @@ const Parques = () => {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={4} align="center" sx={{ py: 3, color: 'text.secondary' }}>
-                  No se encontraron parques registrados.
+                <TableCell colSpan={5} align="center" sx={{ py: 3, color: 'text.secondary' }}>
+                  No se encontraron parques registrados con los filtros seleccionados.
                 </TableCell>
               </TableRow>
             )}
