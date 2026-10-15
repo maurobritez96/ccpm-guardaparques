@@ -13,13 +13,14 @@ import {
   IconButton, 
   TextField,
   InputAdornment,
-  Chip,
-  CircularProgress
+  CircularProgress,
+  Grid
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import SearchIcon from '@mui/icons-material/Search';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import DeleteIcon from '@mui/icons-material/Delete';
+import ClearIcon from '@mui/icons-material/Clear';
 import { useNavigate } from 'react-router-dom';
 import { guardaparqueService } from '../services/GuardaparqueService';
 import type { GuardaparqueResponse } from '../types/GuardaparquesTypes';
@@ -28,31 +29,50 @@ const Guardaparques = () => {
   const navigate = useNavigate();
   const [guardaparques, setGuardaparques] = useState<GuardaparqueResponse[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const [searchTerm, setSearchTerm] = useState('');
+
+  // Estados para filtros combinados independientes
+  const [filtroApellido, setFiltroApellido] = useState('');
+  const [filtroNombre, setFiltroNombre] = useState('');
+  const [filtroDepartamento, setFiltroDepartamento] = useState('');
+
+  const cargarGuardaparques = async () => {
+    try {
+      setLoading(true);
+      const data = await guardaparqueService.listar(
+        filtroApellido || undefined,
+        filtroNombre || undefined,
+        filtroDepartamento || undefined
+      );
+      setGuardaparques(data);
+    } catch (err) {
+      console.error("Error al listar guardaparques:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const cargarGuardaparques = async () => {
-      try {
-        setLoading(true);
-        const data = await guardaparqueService.listar();
-        setGuardaparques(data);
-      } catch (err) {
-        console.error("Error al listar guardaparques:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     cargarGuardaparques();
   }, []);
+
+  const handleSearchSubmit = (e: React.SyntheticEvent) => {
+    e.preventDefault();
+    cargarGuardaparques();
+  };
+
+  const limpiarFiltros = () => {
+    setFiltroApellido('');
+    setFiltroNombre('');
+    setFiltroDepartamento('');
+    guardaparqueService.listar().then(data => setGuardaparques(data));
+  };
 
   const handleEliminar = async (id: number, e: React.MouseEvent) => {
     e.stopPropagation();
     if (window.confirm('¿Estás seguro de que deseas eliminar este guardaparque?')) {
       try {
         await guardaparqueService.eliminarPorId(id);
-        const data = await guardaparqueService.listar();
-        setGuardaparques(data);
+        cargarGuardaparques();
       } catch (err) {
         console.error("Error al eliminar guardaparque:", err);
         alert("No se pudo eliminar el registro.");
@@ -60,16 +80,11 @@ const Guardaparques = () => {
     }
   };
 
-  const filteredGuardaparques = guardaparques.filter(g => 
-    `${g.nombre} ${g.apellido} ${g.dni}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    g.departamento.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
   return (
-    <Box>
+    <Box sx={{ p: { xs: 1, md: 3 } }}>
       {/* Cabecera */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#333' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
+        <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#333', fontSize: { xs: '1.5rem', md: '2.125rem' } }}>
           Gestión de Guardaparques
         </Typography>
         <Button 
@@ -82,61 +97,94 @@ const Guardaparques = () => {
         </Button>
       </Box>
 
-      {/* Buscador */}
-      <Paper sx={{ p: 2, mb: 3, boxShadow: 1, borderRadius: 2 }}>
-        <TextField
-          fullWidth
-          size="small"
-          placeholder="Buscar por nombre, apellido, DNI o departamento..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon color="action" />
-                </InputAdornment>
-              ),
-            },
-          }}
-        />
+      {/* Panel de Filtros Combinados */}
+      <Paper component="form" onSubmit={handleSearchSubmit} sx={{ p: 2, mb: 3, boxShadow: 1, borderRadius: 2 }}>
+        <Grid container spacing={2} sx={{ alignItems: 'center' }}>
+          <Grid size={{xs: 12, md: 3}}>
+            <TextField
+              fullWidth
+              size="small"
+              label="Filtrar por apellido"
+              placeholder="Ej. Pérez..."
+              value={filtroApellido}
+              onChange={(e) => setFiltroApellido(e.target.value)}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon color="action" />
+                    </InputAdornment>
+                  ),
+                }
+              }}
+            />
+          </Grid>
+          <Grid size={{xs: 12, md: 3}}>
+            <TextField
+              fullWidth
+              size="small"
+              label="Filtrar por nombre"
+              placeholder="Ej. Carlos..."
+              value={filtroNombre}
+              onChange={(e) => setFiltroNombre(e.target.value)}
+            />
+          </Grid>
+          <Grid size={{xs: 12, md: 3}}>
+            <TextField
+              fullWidth
+              size="small"
+              label="Filtrar por departamento"
+              placeholder="Ej. Iguazú..."
+              value={filtroDepartamento}
+              onChange={(e) => setFiltroDepartamento(e.target.value)}
+            />
+          </Grid>
+          <Grid size={{xs: 12, md: 3}} sx={{ display: 'flex', gap: 1 }}>
+            <Button type="submit" variant="contained" size="medium" fullWidth sx={{ backgroundColor: '#1976d2' }}>
+              Buscar
+            </Button>
+            <Button type="button" variant="outlined" color="inherit" size="medium" onClick={limpiarFiltros} title="Limpiar filtros">
+              <ClearIcon />
+            </Button>
+          </Grid>
+        </Grid>
       </Paper>
 
-      {/* Tabla */}
+      {/* Tabla Responsiva y Resumida */}
       {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', mt: 6 }}>
           <CircularProgress />
         </Box>
       ) : (
-        <TableContainer component={Paper} sx={{ boxShadow: 2, borderRadius: 2 }}>
+        <TableContainer component={Paper} sx={{ boxShadow: 2, borderRadius: 2, overflowX: 'auto' }}>
           <Table aria-label="tabla de guardaparques">
             <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
               <TableRow>
                 <TableCell sx={{ fontWeight: 'bold' }}>Nombre y Apellido</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }}>DNI</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }}>Título</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }}>Departamento</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }}>Parque Asignado</TableCell>
+                {/* Oculto en celulares para evitar scroll horizontal */}
+                <TableCell sx={{ fontWeight: 'bold', display: { xs: 'none', sm: 'table-cell' } }}>DNI</TableCell>
+                {/* Oculto en celulares y tablets chicas */}
+                <TableCell sx={{ fontWeight: 'bold', display: { xs: 'none', md: 'table-cell' } }}>Departamento</TableCell>
+                <TableCell sx={{ fontWeight: 'bold', display: { xs: 'none', sm: 'table-cell' } }}>Parque Asignado</TableCell>
                 <TableCell align="right" sx={{ fontWeight: 'bold' }}>Acciones</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {filteredGuardaparques.length > 0 ? (
-                filteredGuardaparques.map((g) => (
-                  <TableRow key={g.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/guardaparques/${g.id}`)}>
+              {guardaparques.length > 0 ? (
+                guardaparques.map((g) => (
+                  <TableRow key={g.id} hover>
                     <TableCell sx={{ fontWeight: '500' }}>{`${g.apellido}, ${g.nombre}`}</TableCell>
-                    <TableCell>{g.dni}</TableCell>
-                    <TableCell>
-                      <Chip label={g.titulo} size="small" variant="outlined" color="primary" />
+                    <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>{g.dni}</TableCell>
+                    <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>{g.departamento}</TableCell>
+                    <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>
+                      {g.parque ? g.parque.nombre : 'Sin asignar'}
                     </TableCell>
-                    <TableCell>{g.departamento}</TableCell>
-                    <TableCell>{g.parque ? g.parque.nombre : 'Sin asignar'}</TableCell>
                     <TableCell align="right">
                       <IconButton 
                         color="primary" 
                         size="small" 
                         title="Ver detalle"
-                        onClick={(e) => { e.stopPropagation(); navigate(`/guardaparques/${g.id}`); }}
+                        onClick={() => navigate(`/guardaparques/${g.id}`)}
                       >
                         <VisibilityIcon />
                       </IconButton>
@@ -153,8 +201,8 @@ const Guardaparques = () => {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={6} align="center" sx={{ py: 3, color: 'text.secondary' }}>
-                    No se encontraron guardaparques registrados.
+                  <TableCell colSpan={5} align="center" sx={{ py: 3, color: 'text.secondary' }}>
+                    No se encontraron guardaparques registrados con los filtros seleccionados.
                   </TableCell>
                 </TableRow>
               )}
