@@ -39,7 +39,7 @@ const initialFormData: ParqueRequest = {
 const ParqueForm = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const isEditing = Boolean(id); // Boolean recibe un id porque si es undefined, será false, y si tiene valor, será true.
+  const isEditing = Boolean(id);
 
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -102,7 +102,7 @@ const ParqueForm = () => {
 
   return (
     <Box sx={{ maxWidth: 900, mx: 'auto', pb: 4, px: { xs: 2, md: 0 } }}>
-      {/* Contenedor flex para alinear el botón a la izquierda */}
+      
       <Box sx={{ display: 'flex', justifyContent: 'flex-start', mb: 3 }}>
         <Button 
                 startIcon={<ArrowBackIcon />} 
@@ -116,7 +116,7 @@ const ParqueForm = () => {
       <Card sx={{ boxShadow: 2, borderRadius: 2 }}>
         <CardContent sx={{ p: 4 }}>
           <Typography variant="h5" sx={{ fontWeight: 'bold', mb: 3, color: '#333' }}>
-            {isEditing ? `Editar Parque (ID: ${id})` : 'Registrar Nuevo Parque'}
+            {isEditing ? `Editar Parque` : 'Registrar Nuevo Parque'}
           </Typography>
 
           {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
