@@ -120,18 +120,20 @@ const GuardaparqueForm = () => {
   return (
     <Box sx={{ maxWidth: 900, mx: 'auto', pb: 4 }}>
       {/* Botón Volver */}
-      <Button 
-        startIcon={<ArrowBackIcon />} 
-        onClick={() => navigate('/guardaparques')}
-        sx={{ mb: 3, color: '#555' }}
-      >
-        Volver al listado
-      </Button>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-start', mb: 3 }}>
+        <Button 
+                startIcon={<ArrowBackIcon />} 
+                onClick={() => navigate(-1)}
+                sx={{ color: '#555' }}
+            >
+                Volver
+            </Button>
+      </Box>
 
       <Card sx={{ boxShadow: 2, borderRadius: 2 }}>
         <CardContent sx={{ p: 4 }}>
           <Typography variant="h5" sx={{ fontWeight: 'bold', mb: 3, color: '#333' }}>
-            {isEditing ? `Editar Guardaparque (ID: ${id})` : 'Registrar Nuevo Guardaparque'}
+            {isEditing ? `Editar Guardaparque` : 'Registrar Nuevo Guardaparque'}
           </Typography>
 
           {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
@@ -139,7 +141,7 @@ const GuardaparqueForm = () => {
           <form onSubmit={handleSubmit}>
             <Grid container spacing={3}>
               {/* Nombre */}
-              <Grid item xs={12} sm={6}>
+              <Grid size={{xs:12, sm:6}}>
                 <TextField
                   fullWidth
                   label="Nombre"
@@ -151,7 +153,7 @@ const GuardaparqueForm = () => {
               </Grid>
 
               {/* Apellido */}
-              <Grid item xs={12} sm={6}>
+              <Grid size={{xs:12, sm:6}}>
                 <TextField
                   fullWidth
                   label="Apellido"
@@ -163,7 +165,7 @@ const GuardaparqueForm = () => {
               </Grid>
 
               {/* DNI */}
-              <Grid item xs={12} sm={4}>
+              <Grid size={{xs:12, sm:4}}>
                 <TextField
                   fullWidth
                   label="DNI"
@@ -175,7 +177,7 @@ const GuardaparqueForm = () => {
               </Grid>
 
               {/* Título */}
-              <Grid item xs={12} sm={4}>
+              <Grid size={{xs:12, sm:4}}>
                 <TextField
                   fullWidth
                   label="Título Profesional"
@@ -187,7 +189,7 @@ const GuardaparqueForm = () => {
               </Grid>
 
               {/* Sexo */}
-              <Grid item xs={12} sm={4}>
+              <Grid size={{xs:12, sm:4}}>
                 <TextField
                   fullWidth
                   select
@@ -204,7 +206,7 @@ const GuardaparqueForm = () => {
               </Grid>
 
               {/* Fecha de Nacimiento */}
-              <Grid item xs={12} sm={4}>
+              <Grid size={{xs:12, sm:4}}>
                 <TextField
                   fullWidth
                   type="date"
@@ -218,7 +220,7 @@ const GuardaparqueForm = () => {
               </Grid>
 
               {/* Teléfono */}
-              <Grid item xs={12} sm={4}>
+              <Grid size={{xs:12, sm:4}}>
                 <TextField
                   fullWidth
                   label="Teléfono"
@@ -229,7 +231,7 @@ const GuardaparqueForm = () => {
               </Grid>
 
               {/* Email */}
-              <Grid item xs={12} sm={4}>
+              <Grid size={{xs:12, sm:4}}>
                 <TextField
                   fullWidth
                   type="email"
@@ -241,7 +243,7 @@ const GuardaparqueForm = () => {
               </Grid>
 
               {/* Domicilio */}
-              <Grid item xs={12} sm={6}>
+              <Grid size={{xs:12, sm:6}}>
                 <TextField
                   fullWidth
                   label="Domicilio"
@@ -253,7 +255,7 @@ const GuardaparqueForm = () => {
               </Grid>
 
               {/* Municipio */}
-              <Grid item xs={12} sm={3}>
+              <Grid size={{xs:12, sm:3}}>
                 <TextField
                   fullWidth
                   label="Municipio"
@@ -265,7 +267,7 @@ const GuardaparqueForm = () => {
               </Grid>
 
               {/* Departamento */}
-              <Grid item xs={12} sm={3}>
+              <Grid size={{xs:12, sm:3}}>
                 <TextField
                   fullWidth
                   label="Departamento"
@@ -277,7 +279,7 @@ const GuardaparqueForm = () => {
               </Grid>
 
               {/* Parque Asignado (Select dinámico) */}
-              <Grid item xs={12}>
+              <Grid size={{xs:12}}>
                 <TextField
                   fullWidth
                   select
@@ -299,7 +301,7 @@ const GuardaparqueForm = () => {
               </Grid>
 
               {/* Botones de Acción */}
-              <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 2 }}>
+              <Grid size={{xs:12}} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 2 }}>
                 <Button 
                   variant="outlined" 
                   color="inherit" 

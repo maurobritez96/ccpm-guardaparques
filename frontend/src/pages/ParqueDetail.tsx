@@ -87,7 +87,7 @@ const ParqueDetail = () => {
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
             <Button 
                 startIcon={<ArrowBackIcon />} 
-                onClick={() => navigate('/parques')}
+                onClick={() => navigate(-1)}
                 sx={{ color: '#555' }}
             >
                 Volver
@@ -185,7 +185,7 @@ const ParqueDetail = () => {
                     <Grid size={{ xs: 12 }}>
                         <Box sx={{ p: 2.5, backgroundColor: '#f9f9f9', borderRadius: 2, border: '1px solid #eee' }}>
                             <Typography variant="subtitle2" color="text.secondary" gutterBottom sx={{ fontWeight: 'bold' }}>
-                                Mapa de Ubicación
+                                Ubicación
                             </Typography>
                             <Box sx={{ width: '100%', height: { xs: '250px', md: '350px' }, borderRadius: 2, overflow: 'hidden', mt: 1 }}>
                                 <iframe
@@ -193,6 +193,7 @@ const ParqueDetail = () => {
                                     height="100%"
                                     style={{ border: 0 }}
                                     loading="lazy"
+                                    title={`Mapa de ${parque.nombre}`}
                                     src={`https://www.openstreetmap.org/export/embed.html?bbox=${parque.longitud - 0.01},${parque.latitud - 0.01},${parque.longitud + 0.01},${parque.latitud + 0.01}&layer=mapnik&marker=${parque.latitud},${parque.longitud}`}
                                 />
                             </Box>

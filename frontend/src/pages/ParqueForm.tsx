@@ -106,7 +106,7 @@ const ParqueForm = () => {
       <Box sx={{ display: 'flex', justifyContent: 'flex-start', mb: 3 }}>
         <Button 
                 startIcon={<ArrowBackIcon />} 
-                onClick={() => navigate('/parques')}
+                onClick={() => navigate(-1)}
                 sx={{ color: '#555' }}
             >
                 Volver
