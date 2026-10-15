@@ -84,7 +84,6 @@ const ParqueDetail = () => {
 
   return (
     <Box>
-        {/* Cabecera con Botón de Retorno y Acciones Responsiva */}
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
             <Button 
                 startIcon={<ArrowBackIcon />} 
@@ -114,11 +113,10 @@ const ParqueDetail = () => {
             </Box>
         </Box>
 
-        {/* Tarjeta Principal de Detalle */}
         <Card sx={{ boxShadow: 2, borderRadius: 2, p: { xs: 2, md: 4 } }}>
             <CardContent>
             {/* Título y Tipo de Parque */}
-                <Box sx={{ display: 'flex', justifyContent: 'space-around', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2, mb: 3 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2, mb: 3 }}>
                     <Box>
                         <Typography variant="h5" sx={{ fontWeight: 'bold', color: '#333' }}>
                             {parque.nombre}
@@ -133,13 +131,12 @@ const ParqueDetail = () => {
 
                 <Divider sx={{ my: 3 }} />
 
-                {/* Grilla Principal: Izquierda (Propiedades) y Derecha (Mapa) */}
                 <Grid container spacing={4}>
-                    {/* Columna Izquierda: Información detallada */}
-                    <Grid size={{ xs: 12, md: 7 }}>
+                    {/* Sección Superior: Las 4 propiedades distribuidas en ancho completo */}
+                    <Grid size={{ xs: 12 }}>
                         <Grid container spacing={3}>
                             {/* Domicilio */}
-                            <Grid size={{ xs: 12, sm: 6 }}>
+                            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                                     <LocationOnIcon color="action" sx={{ mt: 0.5 }} />
                                     <Box>
@@ -150,7 +147,7 @@ const ParqueDetail = () => {
                             </Grid>
 
                             {/* Fecha de Inauguración */}
-                            <Grid size={{ xs: 12, sm: 6 }}>
+                            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                                     <CalendarTodayIcon color="action" sx={{ mt: 0.5 }} />
                                     <Box>
@@ -161,7 +158,7 @@ const ParqueDetail = () => {
                             </Grid>
 
                             {/* Cantidad de Especies */}
-                            <Grid size={{ xs: 12, sm: 6 }}>
+                            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                                     <ForestIcon color="action" sx={{ mt: 0.5 }} />
                                     <Box>
@@ -172,7 +169,7 @@ const ParqueDetail = () => {
                             </Grid>
 
                             {/* Propietario */}
-                            <Grid size={{ xs: 12, sm: 6 }}>
+                            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                                     <PersonIcon color="action" sx={{ mt: 0.5 }} />
                                     <Box>
@@ -184,13 +181,13 @@ const ParqueDetail = () => {
                         </Grid>
                     </Grid>
 
-                    {/* Columna Derecha: Mapa embebido */}
-                    <Grid size={{ xs: 12, md: 5 }}>
-                        <Box sx={{ p: 2, backgroundColor: '#f9f9f9', borderRadius: 2, border: '1px solid #eee', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                    {/* Sección Inferior: Mapa embebido a ancho completo con mayor altura */}
+                    <Grid size={{ xs: 12 }}>
+                        <Box sx={{ p: 2.5, backgroundColor: '#f9f9f9', borderRadius: 2, border: '1px solid #eee' }}>
+                            <Typography variant="subtitle2" color="text.secondary" gutterBottom sx={{ fontWeight: 'bold' }}>
                                 Mapa de Ubicación
                             </Typography>
-                            <Box sx={{ width: '100%', height: { xs: '220px', md: '100%' }, minHeight: '220px', borderRadius: 2, overflow: 'hidden', mt: 1 }}>
+                            <Box sx={{ width: '100%', height: { xs: '250px', md: '350px' }, borderRadius: 2, overflow: 'hidden', mt: 1 }}>
                                 <iframe
                                     width="100%"
                                     height="100%"
@@ -199,8 +196,8 @@ const ParqueDetail = () => {
                                     src={`https://www.openstreetmap.org/export/embed.html?bbox=${parque.longitud - 0.01},${parque.latitud - 0.01},${parque.longitud + 0.01},${parque.latitud + 0.01}&layer=mapnik&marker=${parque.latitud},${parque.longitud}`}
                                 />
                             </Box>
-                            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
-                                Lat: {parque.latitud} | Long: {parque.longitud}
+                            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>
+                                Coordenadas geográficas exactas — Lat: {parque.latitud} | Long: {parque.longitud}
                             </Typography>
                         </Box>
                     </Grid>
