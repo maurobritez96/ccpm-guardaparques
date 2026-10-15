@@ -85,24 +85,24 @@ const GuardaparqueDetail = () => {
 
     return (
         <Box>
-            {/* Cabecera con Botón de Retorno y Acciones */}
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+            {/* Cabecera con Botón de Retorno y Acciones Responsiva */}
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
                 <Button 
                     startIcon={<ArrowBackIcon />} 
-                    onClick={() => navigate('/guardaparques')}
+                    onClick={() => navigate(-1)}
                     sx={{ color: '#555' }}
                 >
-                    Volver a Guardaparques
+                    Volver
                 </Button>
                 
-                <Box sx={{ display: 'flex', gap: 2 }}>
+                <Box sx={{ display: 'flex', gap: 1 }}>
                     <Button 
                         variant="contained" 
                         startIcon={<EditIcon />}
                         sx={{ backgroundColor: '#1976d2', '&:hover': { backgroundColor: '#115293' } }}
                         onClick={() => navigate(`/guardaparques/${guardaparque.id}/editar`)}
                     >
-                        Editar
+                        <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Editar</Box>
                     </Button>
                     <Button 
                         variant="outlined" 
@@ -110,7 +110,7 @@ const GuardaparqueDetail = () => {
                         startIcon={<DeleteIcon />}
                         onClick={handleDelete}
                     >
-                        Eliminar
+                        <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Eliminar</Box>
                     </Button>
                 </Box>
             </Box>
@@ -118,30 +118,30 @@ const GuardaparqueDetail = () => {
             {/* Tarjeta Principal de Detalle */}
             <Card sx={{ boxShadow: 2, borderRadius: 2, p: { xs: 2, md: 4 } }}>
                 <CardContent>
-                    {/* Título, Nombre y Título Profesional */}
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2, mb: 3 }}>
-                        <Box>
-                            <Typography variant="overline" color="text.secondary" sx={{ fontWeight: 'bold' }}>
-                                ID de Registro: #{guardaparque.id} | DNI: {guardaparque.dni}
+                    {/* Cabecera */}
+                    <Box sx={{ mb: 3, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                        <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#333', mb: 1, textAlign: 'left' }}>
+                            {`${guardaparque.apellido}, ${guardaparque.nombre}`}
+                        </Typography>
+                        <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+                            <Typography variant="subtitle1" color="text.secondary" sx={{ fontWeight: '500' }}>
+                                DNI: {guardaparque.dni}
                             </Typography>
-                            <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#333' }}>
-                                {`${guardaparque.apellido}, ${guardaparque.nombre}`}
-                            </Typography>
+                            <Chip 
+                                label={guardaparque.titulo} 
+                                color="primary" 
+                                variant="outlined"
+                                sx={{ fontWeight: 'bold', px: 1, py: 0.5, fontSize: '0.85rem' }}
+                            />
                         </Box>
-                        <Chip 
-                            label={guardaparque.titulo} 
-                            color="primary" 
-                            variant="outlined"
-                            sx={{ fontWeight: 'bold', px: 1, py: 2, fontSize: '0.9rem' }}
-                        />
                     </Box>
 
                     <Divider sx={{ my: 3 }} />
 
-                    {/* Grilla con todas las propiedades organizadas */}
-                    <Grid container spacing={4}>
-                        {/* Sexo */}
-                        <Grid item xs={12} sm={6} md={3}>
+                    {/* Grilla Principal */}
+                    <Grid container spacing={3}>
+                        {/* Fila 1: Sexo y Fecha de Nacimiento */}
+                        <Grid size={{ xs: 12, sm: 6, md: 6 }}>
                             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                                 <PersonIcon color="action" sx={{ mt: 0.5 }} />
                                 <Box>
@@ -151,8 +151,7 @@ const GuardaparqueDetail = () => {
                             </Box>
                         </Grid>
 
-                        {/* Fecha de Nacimiento */}
-                        <Grid item xs={12} sm={6} md={3}>
+                        <Grid size={{ xs: 12, sm: 6, md: 6 }}>
                             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                                 <CalendarTodayIcon color="action" sx={{ mt: 0.5 }} />
                                 <Box>
@@ -162,8 +161,8 @@ const GuardaparqueDetail = () => {
                             </Box>
                         </Grid>
 
-                        {/* Teléfono */}
-                        <Grid item xs={12} sm={6} md={3}>
+                        {/* Fila 2: Teléfono y Correo Electrónico */}
+                        <Grid size={{ xs: 12, sm: 6, md: 6 }}>
                             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                                 <PhoneIcon color="action" sx={{ mt: 0.5 }} />
                                 <Box>
@@ -173,8 +172,7 @@ const GuardaparqueDetail = () => {
                             </Box>
                         </Grid>
 
-                        {/* Email */}
-                        <Grid item xs={12} sm={6} md={3}>
+                        <Grid size={{ xs: 12, sm: 6, md: 6 }}>
                             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                                 <EmailIcon color="action" sx={{ mt: 0.5 }} />
                                 <Box>
@@ -184,8 +182,8 @@ const GuardaparqueDetail = () => {
                             </Box>
                         </Grid>
 
-                        {/* Domicilio */}
-                        <Grid item xs={12} sm={6} md={4}>
+                        {/* Fila 3: Domicilio y Municipio / Departamento */}
+                        <Grid size={{ xs: 12, sm: 6, md: 6 }}>
                             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                                 <LocationOnIcon color="action" sx={{ mt: 0.5 }} />
                                 <Box>
@@ -195,8 +193,7 @@ const GuardaparqueDetail = () => {
                             </Box>
                         </Grid>
 
-                        {/* Municipio y Departamento */}
-                        <Grid item xs={12} sm={6} md={4}>
+                        <Grid size={{ xs: 12, sm: 6, md: 6 }}>
                             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                                 <BadgeIcon color="action" sx={{ mt: 0.5 }} />
                                 <Box>
@@ -207,19 +204,42 @@ const GuardaparqueDetail = () => {
                         </Grid>
 
                         {/* Parque Asignado */}
-                        <Grid item xs={12} sm={12} md={4}>
-                            <Box sx={{ p: 2, backgroundColor: '#f9f9f9', borderRadius: 2, border: '1px solid #eee' }}>
+                        <Grid size={{ xs: 12 }}>
+                            <Box 
+                                onClick={() => guardaparque.parque && navigate(`/parques/${guardaparque.parque.id}`)}
+                                sx={{ 
+                                    p: 2.5, 
+                                    backgroundColor: '#f9f9f9', 
+                                    borderRadius: 2, 
+                                    border: '1px solid #eee',
+                                    cursor: guardaparque.parque ? 'pointer' : 'default',
+                                    transition: 'all 0.2s ease-in-out',
+                                    '&:hover': guardaparque.parque ? {
+                                        backgroundColor: '#f1f8f1',
+                                        borderColor: '#2e7d32',
+                                        boxShadow: 1
+                                    } : {}
+                                }}
+                                title={guardaparque.parque ? "Hacer clic para ver el detalle del parque" : ""}
+                            >
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
                                     <ForestIcon color="success" />
                                     <Typography variant="subtitle2" color="text.secondary" sx={{ fontWeight: 'bold' }}>
                                         Parque Asignado
                                     </Typography>
                                 </Box>
-                                <Typography variant="body1" sx={{ fontWeight: 'bold', color: '#2e7d32' }}>
+                                <Typography 
+                                    variant="body1" 
+                                    sx={{ 
+                                        fontWeight: 'bold', 
+                                        color: guardaparque.parque ? '#2e7d32' : 'text.disabled',
+                                        textDecoration: guardaparque.parque ? 'underline' : 'none'
+                                    }}
+                                >
                                     {guardaparque.parque ? guardaparque.parque.nombre : 'Sin parque asignado'}
                                 </Typography>
                                 {guardaparque.parque && (
-                                    <Typography variant="caption" color="text.secondary">
+                                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
                                         Tipo: {guardaparque.parque.tipoParque} | Ubicación: {guardaparque.parque.domicilio}
                                     </Typography>
                                 )}
