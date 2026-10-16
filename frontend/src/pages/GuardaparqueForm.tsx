@@ -72,9 +72,10 @@ const GuardaparqueForm = () => {
             parqueId: data.parque ? data.parque.id : 0,
           });
         }
-      } catch (err) {
+      } catch (err: any) {
         console.error("Error al cargar datos:", err);
-        setError("No se pudieron cargar los datos necesarios para el formulario.");
+        const mensajeBackend = err.response?.data?.mensaje || "No se pudieron cargar los datos necesarios para el formulario.";
+        setError(mensajeBackend);
       } finally {
         setLoading(false);
       }
@@ -90,20 +91,33 @@ const GuardaparqueForm = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     try {
       setLoading(true);
       if (isEditing) {
         await guardaparqueService.actualizarPorId(Number(id), formData);
-        alert('Guardaparque actualizado con éxito');
         navigate(`/guardaparques/${id}`);
       } else {
         await guardaparqueService.registrar(formData);
-        alert('Guardaparque creado con éxito');
         navigate('/guardaparques');
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Error al guardar el guardaparque:", err);
-      setError("Ocurrió un error al intentar guardar los datos.");
+      const dataError = err.response?.data;
+
+      if (dataError) {
+        // Si el backend envía errores específicos por campo (Spring Validation)
+        if (dataError.errores && typeof dataError.errores === 'object') {
+          const mensajesCampos = Object.entries(dataError.errores)
+            .map(([campo, mensaje]) => `• ${campo}: ${mensaje}`)
+            .join('\n');
+          setError(`${dataError.mensaje}:\n${mensajesCampos}`);
+        } else {
+          setError(dataError.mensaje || "Ocurrió un error al intentar guardar los datos.");
+        }
+      } else {
+        setError("No se pudo conectar con el servidor.");
+      }
     } finally {
       setLoading(false);
     }
@@ -118,7 +132,7 @@ const GuardaparqueForm = () => {
   }
 
   return (
-    <Box sx={{ maxWidth: 900, mx: 'auto', pb: 4 }}>
+    <Box sx={{ maxWidth: 900, mx: 'auto', pb: 4, px: { xs: 2, md: 0 } }}>
       {/* Botón Volver */}
       <Box sx={{ display: 'flex', justifyContent: 'flex-start', mb: 3 }}>
         <Button 
@@ -136,7 +150,11 @@ const GuardaparqueForm = () => {
             {isEditing ? `Editar Guardaparque` : 'Registrar Nuevo Guardaparque'}
           </Typography>
 
-          {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
+          {error && (
+            <Alert severity="error" sx={{ mb: 3, whiteSpace: 'pre-line' }}>
+              {error}
+            </Alert>
+          )}
 
           <form onSubmit={handleSubmit}>
             <Grid container spacing={3}>
@@ -305,7 +323,7 @@ const GuardaparqueForm = () => {
                 <Button 
                   variant="outlined" 
                   color="inherit" 
-                  onClick={() => navigate('/guardaparques')}
+                  onClick={() => navigate(-1)}
                 >
                   Cancelar
                 </Button>

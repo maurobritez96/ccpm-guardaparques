@@ -24,7 +24,6 @@ const TIPOS_PARQUE = [
   { value: 'PRIVADO', label: 'Privado' },
 ];
 
-
 const initialFormData: ParqueRequest = {
     tipoParque: 'PROVINCIAL',
     nombre: '',
@@ -51,12 +50,12 @@ const ParqueForm = () => {
       const cargarDatosParque = async () => {
         try {
           setLoading(true);
-          
           const data = await parqueService.buscarPorId(Number(id));
           setFormData(data);
-        } catch (err) {
+        } catch (err: any) {
           console.error("Error al cargar parque para editar:", err);
-          setError("No se pudieron cargar los datos del parque.");
+          const mensajeBackend = err.response?.data?.mensaje || "No se pudieron cargar los datos del parque.";
+          setError(mensajeBackend);
         } finally {
           setLoading(false);
         }
@@ -73,20 +72,33 @@ const ParqueForm = () => {
 
   const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault();
+    setError(null);
     try {
       setLoading(true);
       if (isEditing) {
         await parqueService.actualizarPorId(Number(id), formData);
-        alert('Parque actualizado con éxito');
         navigate(`/parques/${id}`);
       } else {
         await parqueService.registrar(formData);
-        alert('Parque creado con éxito');
         navigate('/parques');
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Error al guardar el parque:", err);
-      setError("Ocurrió un error al intentar guardar los datos.");
+      const dataError = err.response?.data;
+      
+      if (dataError) {
+        // Si el backend envía errores específicos por campo (Spring Validation)
+        if (dataError.errores && typeof dataError.errores === 'object') {
+          const mensajesCampos = Object.entries(dataError.errores)
+            .map(([campo, mensaje]) => `• ${campo}: ${mensaje}`)
+            .join('\n');
+          setError(`${dataError.mensaje}:\n${mensajesCampos}`);
+        } else {
+          setError(dataError.mensaje || "Ocurrió un error al intentar guardar los datos.");
+        }
+      } else {
+        setError("No se pudo conectar con el servidor.");
+      }
     } finally {
       setLoading(false);
     }
@@ -105,12 +117,12 @@ const ParqueForm = () => {
       
       <Box sx={{ display: 'flex', justifyContent: 'flex-start', mb: 3 }}>
         <Button 
-                startIcon={<ArrowBackIcon />} 
-                onClick={() => navigate(-1)}
-                sx={{ color: '#555' }}
-            >
-                Volver
-            </Button>
+            startIcon={<ArrowBackIcon />} 
+            onClick={() => navigate(-1)}
+            sx={{ color: '#555' }}
+        >
+            Volver
+        </Button>
       </Box>
 
       <Card sx={{ boxShadow: 2, borderRadius: 2 }}>
@@ -119,7 +131,11 @@ const ParqueForm = () => {
             {isEditing ? `Editar Parque` : 'Registrar Nuevo Parque'}
           </Typography>
 
-          {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
+          {error && (
+            <Alert severity="error" sx={{ mb: 3, whiteSpace: 'pre-line' }}>
+              {error}
+            </Alert>
+          )}
 
           <form onSubmit={handleSubmit}>
             <Grid container spacing={3}>
@@ -238,7 +254,7 @@ const ParqueForm = () => {
                 <Button 
                   variant="outlined" 
                   color="inherit" 
-                  onClick={() => navigate('/parques')}
+                  onClick={() => navigate(-1)}
                 >
                   Cancelar
                 </Button>

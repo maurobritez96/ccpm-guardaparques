@@ -9,7 +9,12 @@ import {
   Chip, 
   CircularProgress, 
   Alert, 
-  Grid
+  Grid,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import EditIcon from '@mui/icons-material/Edit';
@@ -33,6 +38,10 @@ const GuardaparqueDetail = () => {
     const [error, setError] = useState<string | null>(null);
     const [guardaparque, setGuardaparque] = useState<GuardaparqueResponse | null>(null);
 
+    // Estados para el diálogo elegante de eliminación y manejo de errores del backend
+    const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+    const [errorMensaje, setErrorMensaje] = useState<string | null>(null);
+
     useEffect(() => {
         const cargarGuardaparque = async () => {
             try {
@@ -52,15 +61,21 @@ const GuardaparqueDetail = () => {
         }
     }, [id]);
 
-    const handleDelete = async () => {
-        if (window.confirm('¿Estás seguro de que deseas eliminar este guardaparque?')) {
-            try {
-                await guardaparqueService.eliminarPorId(Number(id));
-                navigate('/guardaparques');
-            } catch (err) {
-                console.error("Error al eliminar:", err);
-                alert("Ocurrió un error al intentar eliminar el registro.");
-            }
+    const handleOpenDeleteDialog = () => {
+        setErrorMensaje(null);
+        setOpenDeleteDialog(true);
+    };
+
+    const handleConfirmDelete = async () => {
+        try {
+            await guardaparqueService.eliminarPorId(Number(id));
+            setOpenDeleteDialog(false);
+            navigate("/guardaparques");
+        } catch (err: any) {
+            console.error("Error al eliminar:", err);
+            // Captura el mensaje limpio enviado por el GlobalExceptionHandler de Spring
+            const mensajeBackend = err.response?.data?.mensaje || "Ocurrió un error al intentar eliminar el registro.";
+            setErrorMensaje(mensajeBackend);
         }
     };
 
@@ -76,8 +91,8 @@ const GuardaparqueDetail = () => {
         return (
             <Box sx={{ mt: 4 }}>
                 <Alert severity="error">{error || "No se encontró el guardaparque solicitado."}</Alert>
-                <Button startIcon={<ArrowBackIcon />} sx={{ mt: 2 }} onClick={() => navigate('/guardaparques')}>
-                    Volver al listado
+                <Button startIcon={<ArrowBackIcon />} sx={{ mt: 2 }} onClick={() => navigate(-1)}>
+                    Volver
                 </Button>
             </Box>
         );
@@ -108,7 +123,7 @@ const GuardaparqueDetail = () => {
                         variant="outlined" 
                         color="error" 
                         startIcon={<DeleteIcon />}
-                        onClick={handleDelete}
+                        onClick={handleOpenDeleteDialog}
                     >
                         <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Eliminar</Box>
                     </Button>
@@ -248,6 +263,29 @@ const GuardaparqueDetail = () => {
                     </Grid>
                 </CardContent>
             </Card>
+
+            {/* Diálogo Elegante de Confirmación de Eliminación */}
+            <Dialog open={openDeleteDialog} onClose={() => setOpenDeleteDialog(false)} maxWidth="sm" fullWidth>
+                <DialogTitle sx={{ fontWeight: 'bold', color: '#333' }}>Confirmar eliminación</DialogTitle>
+                <DialogContent>
+                    <DialogContentText sx={{ mb: 2 }}>
+                        ¿Estás seguro de que deseas eliminar este guardaparque?
+                    </DialogContentText>
+                    {errorMensaje && (
+                        <Alert severity="error" sx={{ mt: 2 }}>
+                            {errorMensaje}
+                        </Alert>
+                    )}
+                </DialogContent>
+                <DialogActions sx={{ p: 2 }}>
+                    <Button onClick={() => setOpenDeleteDialog(false)} color="inherit" variant="outlined">
+                        Cancelar
+                    </Button>
+                    <Button onClick={handleConfirmDelete} color="error" variant="contained" autoFocus>
+                        Eliminar
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </Box>
     );
 };

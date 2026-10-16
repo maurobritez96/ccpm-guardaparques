@@ -9,7 +9,12 @@ import {
   Chip, 
   CircularProgress, 
   Alert, 
-  Grid
+  Grid,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import EditIcon from '@mui/icons-material/Edit';
@@ -29,6 +34,10 @@ const ParqueDetail = () => {
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const [parque, setParque] = useState<ParqueResponse | null>(null);
+
+    // Estados para el diálogo elegante de eliminación y manejo de errores del backend
+    const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+    const [errorMensaje, setErrorMensaje] = useState<string | null>(null);
 
     useEffect(() => {
         const cargarParque = async () => {
@@ -50,16 +59,21 @@ const ParqueDetail = () => {
         
     }, [id]);
 
+    const handleOpenDeleteDialog = () => {
+        setErrorMensaje(null);
+        setOpenDeleteDialog(true);
+    };
 
-    const handleDelete = async () => {
-        if (window.confirm('¿Estás seguro de que deseas eliminar este parque?')) {
-            try {
-                await parqueService.eliminarPorId(Number(id));
-                navigate('/parques');
-            } catch (err) {
-                console.error("Error al eliminar:", err);
-                alert("Ocurrió un error al intentar eliminar el registro.");
-            }
+    const handleConfirmDelete = async () => {
+        try {
+            await parqueService.eliminarPorId(Number(id));
+            setOpenDeleteDialog(false);
+            navigate("/parques");
+        } catch (err: any) {
+            console.error("Error al eliminar:", err);
+            // Captura el mensaje limpio enviado por el GlobalExceptionHandler de Spring
+            const mensajeBackend = err.response?.data?.mensaje || "Ocurrió un error al intentar eliminar el registro.";
+            setErrorMensaje(mensajeBackend);
         }
     };
 
@@ -75,8 +89,8 @@ const ParqueDetail = () => {
         return (
             <Box sx={{ mt: 4 }}>
                 <Alert severity="error">{error || "No se encontró el parque solicitado."}</Alert>
-                <Button startIcon={<ArrowBackIcon />} sx={{ mt: 2 }} onClick={() => navigate('/parques')}>
-                Volver al listado
+                <Button startIcon={<ArrowBackIcon />} sx={{ mt: 2 }} onClick={() => navigate(-1)}>
+                Volver
                 </Button>
             </Box>
         );
@@ -106,7 +120,7 @@ const ParqueDetail = () => {
                     variant="outlined" 
                     color="error" 
                     startIcon={<DeleteIcon />}
-                    onClick={handleDelete}
+                    onClick={handleOpenDeleteDialog}
                 >
                     <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Eliminar</Box>
                 </Button>
@@ -193,7 +207,7 @@ const ParqueDetail = () => {
                                     height="100%"
                                     style={{ border: 0 }}
                                     loading="lazy"
-                                    title={`Mapa de ${parque.nombre}`}
+                                    title="Ubicación"
                                     src={`https://www.openstreetmap.org/export/embed.html?bbox=${parque.longitud - 0.01},${parque.latitud - 0.01},${parque.longitud + 0.01},${parque.latitud + 0.01}&layer=mapnik&marker=${parque.latitud},${parque.longitud}`}
                                 />
                             </Box>
@@ -205,6 +219,29 @@ const ParqueDetail = () => {
                 </Grid>
             </CardContent>
         </Card>
+
+        {/* Diálogo Elegante de Confirmación de Eliminación */}
+        <Dialog open={openDeleteDialog} onClose={() => setOpenDeleteDialog(false)} maxWidth="sm" fullWidth>
+            <DialogTitle sx={{ fontWeight: 'bold', color: '#333' }}>Confirmar eliminación</DialogTitle>
+            <DialogContent>
+                <DialogContentText sx={{ mb: 2 }}>
+                    ¿Estás seguro de que deseas eliminar este parque?
+                </DialogContentText>
+                {errorMensaje && (
+                    <Alert severity="error" sx={{ mt: 2 }}>
+                        {errorMensaje}
+                    </Alert>
+                )}
+            </DialogContent>
+            <DialogActions sx={{ p: 2 }}>
+                <Button onClick={() => setOpenDeleteDialog(false)} color="inherit" variant="outlined">
+                    Cancelar
+                </Button>
+                <Button onClick={handleConfirmDelete} color="error" variant="contained" autoFocus>
+                    Eliminar
+                </Button>
+            </DialogActions>
+        </Dialog>
     </Box>
   )
 }

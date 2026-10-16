@@ -18,7 +18,13 @@ import {
   FormControl,
   InputLabel,
   Select,
-  MenuItem
+  MenuItem,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
+  Alert
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import SearchIcon from '@mui/icons-material/Search';
@@ -37,6 +43,11 @@ const Parques = () => {
   const [filtroNombre, setFiltroNombre] = useState('');
   const [filtroTipo, setFiltroTipo] = useState<TipoParque | ''>('');
   const [filtroPropietario, setFiltroPropietario] = useState('');
+
+  // Estados para el diálogo elegante de eliminación y manejo de errores del backend
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+  const [parqueIdAEliminar, setParqueIdAEliminar] = useState<number | null>(null);
+  const [errorMensaje, setErrorMensaje] = useState<string | null>(null);
 
   // Cargar datos iniciales o aplicando filtros al backend
   const cargarParques = async () => {
@@ -69,15 +80,25 @@ const Parques = () => {
     parqueService.listar().then(data => setParques(data));
   };
 
-  const handleEliminar = async (id: number, e: React.MouseEvent) => {
+  const handleOpenDeleteDialog = (id: number, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (window.confirm('¿Estás seguro de que deseas eliminar este parque?')) {
+    setErrorMensaje(null);
+    setParqueIdAEliminar(id);
+    setOpenDeleteDialog(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (parqueIdAEliminar !== null) {
       try {
-        await parqueService.eliminarPorId(id);
+        await parqueService.eliminarPorId(parqueIdAEliminar);
+        setOpenDeleteDialog(false);
+        setParqueIdAEliminar(null);
         cargarParques();
-      } catch (err) {
+      } catch (err: any) {
         console.error("Error al eliminar parque:", err);
-        alert("No se pudo eliminar el registro.");
+        // Captura el mensaje limpio enviado por el GlobalExceptionHandler de Spring
+        const mensajeBackend = err.response?.data?.mensaje || "Ocurrió un error al intentar eliminar el registro.";
+        setErrorMensaje(mensajeBackend);
       }
     }
   };
@@ -198,7 +219,7 @@ const Parques = () => {
                       color="error" 
                       size="small" 
                       title="Eliminar"
-                      onClick={(e) => handleEliminar(parque.id, e)}
+                      onClick={(e) => handleOpenDeleteDialog(parque.id, e)}
                     >
                       <DeleteIcon />
                     </IconButton>
@@ -215,6 +236,29 @@ const Parques = () => {
           </TableBody>
         </Table>
       </TableContainer>
+
+      {/* Diálogo Elegante de Confirmación de Eliminación */}
+      <Dialog open={openDeleteDialog} onClose={() => setOpenDeleteDialog(false)} maxWidth="sm" fullWidth>
+        <DialogTitle sx={{ fontWeight: 'bold', color: '#333' }}>Confirmar eliminación</DialogTitle>
+        <DialogContent>
+          <DialogContentText sx={{ mb: 2 }}>
+            ¿Estás seguro de que deseas eliminar este parque?
+          </DialogContentText>
+          {errorMensaje && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              {errorMensaje}
+            </Alert>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ p: 2 }}>
+          <Button onClick={() => setOpenDeleteDialog(false)} color="inherit" variant="outlined">
+            Cancelar
+          </Button>
+          <Button onClick={handleConfirmDelete} color="error" variant="contained" autoFocus>
+            Eliminar
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }
