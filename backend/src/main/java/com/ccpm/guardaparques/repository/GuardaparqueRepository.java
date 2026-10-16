@@ -35,4 +35,7 @@ public interface GuardaparqueRepository extends JpaRepository<Guardaparque, Long
         ORDER BY g.departamento ASC, g.municipio ASC
     """)
     List<UbicacionConteoResponse> contarPorUbicacion();
+
+
+    boolean existsByParqueId(Long parqueId);
 }
