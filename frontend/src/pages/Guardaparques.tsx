@@ -14,7 +14,13 @@ import {
   TextField,
   InputAdornment,
   CircularProgress,
-  Grid
+  Grid,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
+  Alert
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import SearchIcon from '@mui/icons-material/Search';
@@ -34,6 +40,11 @@ const Guardaparques = () => {
   const [filtroApellido, setFiltroApellido] = useState('');
   const [filtroNombre, setFiltroNombre] = useState('');
   const [filtroDepartamento, setFiltroDepartamento] = useState('');
+
+  // Estados para el diálogo elegante de eliminación y manejo de errores del backend
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+  const [guardaparqueIdAEliminar, setGuardaparqueIdAEliminar] = useState<number | null>(null);
+  const [errorMensaje, setErrorMensaje] = useState<string | null>(null);
 
   const cargarGuardaparques = async () => {
     try {
@@ -67,15 +78,24 @@ const Guardaparques = () => {
     guardaparqueService.listar().then(data => setGuardaparques(data));
   };
 
-  const handleEliminar = async (id: number, e: React.MouseEvent) => {
+  const handleOpenDeleteDialog = (id: number, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (window.confirm('¿Estás seguro de que deseas eliminar este guardaparque?')) {
+    setErrorMensaje(null);
+    setGuardaparqueIdAEliminar(id);
+    setOpenDeleteDialog(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (guardaparqueIdAEliminar !== null) {
       try {
-        await guardaparqueService.eliminarPorId(id);
+        await guardaparqueService.eliminarPorId(guardaparqueIdAEliminar);
+        setOpenDeleteDialog(false);
+        setGuardaparqueIdAEliminar(null);
         cargarGuardaparques();
-      } catch (err) {
+      } catch (err: any) {
         console.error("Error al eliminar guardaparque:", err);
-        alert("No se pudo eliminar el registro.");
+        const mensajeBackend = err.response?.data?.mensaje || "No se pudo eliminar el registro.";
+        setErrorMensaje(mensajeBackend);
       }
     }
   };
@@ -192,7 +212,7 @@ const Guardaparques = () => {
                         color="error" 
                         size="small" 
                         title="Eliminar"
-                        onClick={(e) => handleEliminar(g.id, e)}
+                        onClick={(e) => handleOpenDeleteDialog(g.id, e)}
                       >
                         <DeleteIcon />
                       </IconButton>
@@ -210,6 +230,29 @@ const Guardaparques = () => {
           </Table>
         </TableContainer>
       )}
+
+      {/* Diálogo Elegante de Confirmación de Eliminación */}
+      <Dialog open={openDeleteDialog} onClose={() => setOpenDeleteDialog(false)} maxWidth="sm" fullWidth>
+        <DialogTitle sx={{ fontWeight: 'bold', color: '#333' }}>Confirmar eliminación</DialogTitle>
+        <DialogContent>
+          <DialogContentText sx={{ mb: 2 }}>
+            ¿Estás seguro de que deseas eliminar este guardaparque?
+          </DialogContentText>
+          {errorMensaje && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              {errorMensaje}
+            </Alert>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ p: 2 }}>
+          <Button onClick={() => setOpenDeleteDialog(false)} color="inherit" variant="outlined">
+            Cancelar
+          </Button>
+          <Button onClick={handleConfirmDelete} color="error" variant="contained" autoFocus>
+            Eliminar
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }
