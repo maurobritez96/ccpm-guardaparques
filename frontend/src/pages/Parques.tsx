@@ -20,6 +20,7 @@ import {
   InputLabel,
   Select,
   MenuItem,
+  CircularProgress,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -37,10 +38,10 @@ import type { ParqueResponse, TipoParque } from '../types/ParquesTypes';
 import { parqueService } from '../services/ParqueService';
 import type { BackendErrorResponse } from '../types/ErrorType';
 
-
 const Parques = () => {
   const navigate = useNavigate();
   const [parques, setParques] = useState<ParqueResponse[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
 
   // Estados para los filtros combinados
   const [filtroNombre, setFiltroNombre] = useState('');
@@ -52,9 +53,26 @@ const Parques = () => {
   const [parqueIdAEliminar, setParqueIdAEliminar] = useState<number | null>(null);
   const [errorMensaje, setErrorMensaje] = useState<string | null>(null);
 
-  // Cargar datos iniciales o aplicando filtros al backend
-  const cargarParques = async () => {
+  useEffect(() => {
+    const cargarInicial = async () => {
+      try {
+        setLoading(true);
+        const data = await parqueService.listar();
+        setParques(data);
+      } catch (err) {
+        console.error("Error al listar parques:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    cargarInicial();
+  }, []);
+
+  // Filtrar al buscar
+  const handleSearchSubmit = async (e: React.SyntheticEvent) => {
+    e.preventDefault();
     try {
+      setLoading(true);
       const data = await parqueService.listar(
         filtroNombre || undefined, 
         filtroTipo || undefined, 
@@ -62,25 +80,25 @@ const Parques = () => {
       );
       setParques(data);
     } catch (err) {
-      console.error("Error al listar parques:", err);
+      console.error("Error al filtrar parques:", err);
+    } finally {
+      setLoading(false);
     }
   };
 
-  useEffect(() => {
-    cargarParques();
-  }, [filtroTipo]); // Recarga automática al cambiar el select de tipo
-
-  // Búsqueda con retardo o al presionar buscar / Enter
-  const handleSearchSubmit = (e: React.SyntheticEvent) => {
-    e.preventDefault();
-    cargarParques();
-  };
-
-  const limpiarFiltros = () => {
+  const limpiarFiltros = async () => {
     setFiltroNombre('');
     setFiltroTipo('');
     setFiltroPropietario('');
-    parqueService.listar().then(data => setParques(data));
+    try {
+      setLoading(true);
+      const data = await parqueService.listar();
+      setParques(data);
+    } catch (err) {
+      console.error("Error al limpiar filtros:", err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleOpenDeleteDialog = (id: number, e: React.MouseEvent) => {
@@ -96,12 +114,22 @@ const Parques = () => {
         await parqueService.eliminarPorId(parqueIdAEliminar);
         setOpenDeleteDialog(false);
         setParqueIdAEliminar(null);
-        cargarParques();
+        
+        // Recargar aplicando filtros actuales
+        setLoading(true);
+        const data = await parqueService.listar(
+          filtroNombre || undefined, 
+          filtroTipo || undefined, 
+          filtroPropietario || undefined
+        );
+        setParques(data);
       } catch (err: unknown) {
         console.error("Error al eliminar parque:", err);
         const axiosError = err as AxiosError<BackendErrorResponse>;
         const mensajeBackend = axiosError.response?.data?.mensaje || "Ocurrió un error al intentar eliminar el registro.";
         setErrorMensaje(mensajeBackend);
+      } finally {
+        setLoading(false);
       }
     }
   };
@@ -150,7 +178,7 @@ const Parques = () => {
               <InputLabel>Tipo</InputLabel>
               <Select
                 value={filtroTipo}
-                label="Tipo de Parque"
+                label="Tipo"
                 onChange={(e) => setFiltroTipo(e.target.value as TipoParque | '')}
               >
                 <MenuItem value=""><em>Todos</em></MenuItem>
@@ -181,64 +209,70 @@ const Parques = () => {
         </Grid>
       </Paper>
 
-      {/* Tabla Responsiva y Resumida */}
-      <TableContainer component={Paper} sx={{ boxShadow: 2, borderRadius: 2, overflowX: 'auto' }}>
-        <Table aria-label="tabla de parques">
-          <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 'bold' }}>Nombre</TableCell>
-              <TableCell sx={{ fontWeight: 'bold' }}>Tipo</TableCell>
-              {/* Oculto en celulares para evitar scroll horizontal */}
-              <TableCell sx={{ fontWeight: 'bold', display: { xs: 'none', sm: 'table-cell' } }}>Domicilio</TableCell>
-              <TableCell sx={{ fontWeight: 'bold', display: { xs: 'none', md: 'table-cell' } }}>Propietario</TableCell>
-              <TableCell align="right" sx={{ fontWeight: 'bold' }}>Acciones</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {parques.length > 0 ? (
-              parques.map((parque) => (
-                <TableRow key={parque.id} hover>
-                  <TableCell sx={{ fontWeight: '500' }}>{parque.nombre}</TableCell>
-                  <TableCell>
-                    <Chip 
-                      label={parque.tipoParque} 
-                      size="small" 
-                      color={parque.tipoParque === 'NACIONAL' ? 'primary' : parque.tipoParque === 'PROVINCIAL' ? 'success' : 'warning'} 
-                      variant="outlined"
-                    />
-                  </TableCell>
-                  <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>{parque.domicilio}</TableCell>
-                  <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>{parque.propietario}</TableCell>
-                  <TableCell align="right">
-                    <IconButton 
-                      color="primary" 
-                      size="small" 
-                      title="Ver detalle / Editar"
-                      onClick={() => navigate(`/parques/${parque.id}`)}
-                    >
-                      <VisibilityIcon />
-                    </IconButton>
-                    <IconButton 
-                      color="error" 
-                      size="small" 
-                      title="Eliminar"
-                      onClick={(e) => handleOpenDeleteDialog(parque.id, e)}
-                    >
-                      <DeleteIcon />
-                    </IconButton>
+      {/* Tabla Responsiva y Resumida con indicador de carga */}
+      {loading ? (
+        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 6 }}>
+          <CircularProgress />
+        </Box>
+      ) : (
+        <TableContainer component={Paper} sx={{ boxShadow: 2, borderRadius: 2, overflowX: 'auto' }}>
+          <Table aria-label="tabla de parques">
+            <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
+              <TableRow>
+                <TableCell sx={{ fontWeight: 'bold' }}>Nombre</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }}>Tipo</TableCell>
+                {/* Oculto en celulares para evitar scroll horizontal */}
+                <TableCell sx={{ fontWeight: 'bold', display: { xs: 'none', sm: 'table-cell' } }}>Domicilio</TableCell>
+                <TableCell sx={{ fontWeight: 'bold', display: { xs: 'none', md: 'table-cell' } }}>Propietario</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 'bold' }}>Acciones</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {parques.length > 0 ? (
+                parques.map((parque) => (
+                  <TableRow key={parque.id} hover>
+                    <TableCell sx={{ fontWeight: '500' }}>{parque.nombre}</TableCell>
+                    <TableCell>
+                      <Chip 
+                        label={parque.tipoParque} 
+                        size="small" 
+                        color={parque.tipoParque === 'NACIONAL' ? 'primary' : parque.tipoParque === 'PROVINCIAL' ? 'success' : 'warning'} 
+                        variant="outlined"
+                      />
+                    </TableCell>
+                    <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>{parque.domicilio}</TableCell>
+                    <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>{parque.propietario}</TableCell>
+                    <TableCell align="right">
+                      <IconButton 
+                        color="primary" 
+                        size="small" 
+                        title="Ver detalle / Editar"
+                        onClick={() => navigate(`/parques/${parque.id}`)}
+                      >
+                        <VisibilityIcon />
+                      </IconButton>
+                      <IconButton 
+                        color="error" 
+                        size="small" 
+                        title="Eliminar"
+                        onClick={(e) => handleOpenDeleteDialog(parque.id, e)}
+                      >
+                        <DeleteIcon />
+                      </IconButton>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={5} align="center" sx={{ py: 3, color: 'text.secondary' }}>
+                    No se encontraron parques registrados con los filtros seleccionados.
                   </TableCell>
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={5} align="center" sx={{ py: 3, color: 'text.secondary' }}>
-                  No se encontraron parques registrados con los filtros seleccionados.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </TableContainer>
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      )}
 
       {/* Diálogo Elegante de Confirmación de Eliminación */}
       <Dialog open={openDeleteDialog} onClose={() => setOpenDeleteDialog(false)} maxWidth="sm" fullWidth>

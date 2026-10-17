@@ -43,12 +43,29 @@ const Guardaparques = () => {
   const [filtroNombre, setFiltroNombre] = useState('');
   const [filtroDepartamento, setFiltroDepartamento] = useState('');
 
-  // Estados para el diálogo elegante de eliminación y manejo de errores del backend
+  // Estados para el diálogo de eliminación y manejo de errores
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [guardaparqueIdAEliminar, setGuardaparqueIdAEliminar] = useState<number | null>(null);
   const [errorMensaje, setErrorMensaje] = useState<string | null>(null);
 
-  const cargarGuardaparques = async () => {
+  useEffect(() => {
+    const cargarInicial = async () => {
+      try {
+        setLoading(true);
+        const data = await guardaparqueService.listar();
+        setGuardaparques(data);
+      } catch (err) {
+        console.error("Error al listar guardaparques:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    cargarInicial();
+  }, []);
+
+  // Filtrar al buscar
+  const handleSearchSubmit = async (e: React.SyntheticEvent) => {
+    e.preventDefault();
     try {
       setLoading(true);
       const data = await guardaparqueService.listar(
@@ -58,26 +75,25 @@ const Guardaparques = () => {
       );
       setGuardaparques(data);
     } catch (err) {
-      console.error("Error al listar guardaparques:", err);
+      console.error("Error al filtrar guardaparques:", err);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    cargarGuardaparques();
-  }, []);
-
-  const handleSearchSubmit = (e: React.SyntheticEvent) => {
-    e.preventDefault();
-    cargarGuardaparques();
-  };
-
-  const limpiarFiltros = () => {
+  const limpiarFiltros = async () => {
     setFiltroApellido('');
     setFiltroNombre('');
     setFiltroDepartamento('');
-    guardaparqueService.listar().then(data => setGuardaparques(data));
+    try {
+      setLoading(true);
+      const data = await guardaparqueService.listar();
+      setGuardaparques(data);
+    } catch (err) {
+      console.error("Error al limpiar filtros:", err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleOpenDeleteDialog = (id: number, e: React.MouseEvent) => {
@@ -93,12 +109,22 @@ const Guardaparques = () => {
         await guardaparqueService.eliminarPorId(guardaparqueIdAEliminar);
         setOpenDeleteDialog(false);
         setGuardaparqueIdAEliminar(null);
-        cargarGuardaparques();
+        
+        // Recargar la lista actual aplicando los filtros vigentes
+        setLoading(true);
+        const data = await guardaparqueService.listar(
+          filtroApellido || undefined,
+          filtroNombre || undefined,
+          filtroDepartamento || undefined
+        );
+        setGuardaparques(data);
       } catch (err: unknown) {
         console.error("Error al eliminar guardaparque:", err);
         const axiosError = err as AxiosError<BackendErrorResponse>;
         const mensajeBackend = axiosError.response?.data?.mensaje || "No se pudo eliminar el registro.";
         setErrorMensaje(mensajeBackend);
+      } finally {
+        setLoading(false);
       }
     }
   };
