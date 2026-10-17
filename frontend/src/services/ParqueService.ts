@@ -1,7 +1,5 @@
-import axios from 'axios';
+import api from './Api';
 import type { ParqueRequest, ParqueResponse, TipoParque } from '../types/ParquesTypes';
-
-const API_URL = 'http://localhost:8080/api/parques';
 
 export const parqueService = {
   // GET /api/parques (con filtros opcionales)
@@ -11,31 +9,31 @@ export const parqueService = {
     if (tipoParque) params.append('tipoParque', tipoParque);
     if (propietario) params.append('propietario', propietario);
 
-    const response = await axios.get<ParqueResponse[]>(API_URL, { params });
+    const response = await api.get<ParqueResponse[]>('/parques', { params });
     return response.data;
   },
 
   // GET /api/parques/{id}
   buscarPorId: async (id: number): Promise<ParqueResponse> => {
-    const response = await axios.get<ParqueResponse>(`${API_URL}/${id}`);
+    const response = await api.get<ParqueResponse>(`/parques/${id}`);
     return response.data;
   },
 
   // POST /api/parques
   registrar: async (request: ParqueRequest): Promise<ParqueResponse> => {
-    const response = await axios.post<ParqueResponse>(API_URL, request);
+    const response = await api.post<ParqueResponse>('/parques', request);
     return response.data;
   },
 
   // PUT /api/parques/{id}
   actualizarPorId: async (id: number, request: ParqueRequest): Promise<ParqueResponse> => {
-    const response = await axios.put<ParqueResponse>(`${API_URL}/${id}`, request);
+    const response = await api.put<ParqueResponse>(`/parques/${id}`, request);
     return response.data;
   },
 
   // DELETE /api/parques/{id}
   eliminarPorId: async (id: number): Promise<ParqueResponse> => {
-    const response = await axios.delete<ParqueResponse>(`${API_URL}/${id}`);
+    const response = await api.delete<ParqueResponse>(`/parques/${id}`);
     return response.data;
   },
 };
