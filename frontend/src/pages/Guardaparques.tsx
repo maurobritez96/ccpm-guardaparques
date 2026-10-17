@@ -30,6 +30,8 @@ import ClearIcon from '@mui/icons-material/Clear';
 import { useNavigate } from 'react-router-dom';
 import { guardaparqueService } from '../services/GuardaparqueService';
 import type { GuardaparqueResponse } from '../types/GuardaparquesTypes';
+import type { AxiosError } from 'axios';
+import type { BackendErrorResponse } from '../types/ErrorType';
 
 const Guardaparques = () => {
   const navigate = useNavigate();
@@ -92,9 +94,10 @@ const Guardaparques = () => {
         setOpenDeleteDialog(false);
         setGuardaparqueIdAEliminar(null);
         cargarGuardaparques();
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Error al eliminar guardaparque:", err);
-        const mensajeBackend = err.response?.data?.mensaje || "No se pudo eliminar el registro.";
+        const axiosError = err as AxiosError<BackendErrorResponse>;
+        const mensajeBackend = axiosError.response?.data?.mensaje || "No se pudo eliminar el registro.";
         setErrorMensaje(mensajeBackend);
       }
     }

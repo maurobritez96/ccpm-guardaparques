@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AxiosError } from 'axios';
 import { 
   Box, 
   Typography, 
@@ -34,6 +35,8 @@ import ClearIcon from '@mui/icons-material/Clear';
 import { useNavigate } from 'react-router-dom';
 import type { ParqueResponse, TipoParque } from '../types/ParquesTypes';
 import { parqueService } from '../services/ParqueService';
+import type { BackendErrorResponse } from '../types/ErrorType';
+
 
 const Parques = () => {
   const navigate = useNavigate();
@@ -94,10 +97,10 @@ const Parques = () => {
         setOpenDeleteDialog(false);
         setParqueIdAEliminar(null);
         cargarParques();
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Error al eliminar parque:", err);
-        // Captura el mensaje limpio enviado por el GlobalExceptionHandler de Spring
-        const mensajeBackend = err.response?.data?.mensaje || "Ocurrió un error al intentar eliminar el registro.";
+        const axiosError = err as AxiosError<BackendErrorResponse>;
+        const mensajeBackend = axiosError.response?.data?.mensaje || "Ocurrió un error al intentar eliminar el registro.";
         setErrorMensaje(mensajeBackend);
       }
     }

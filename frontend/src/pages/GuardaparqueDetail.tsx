@@ -29,6 +29,8 @@ import ForestIcon from '@mui/icons-material/Forest';
 import { useParams, useNavigate } from 'react-router-dom';
 import type { GuardaparqueResponse } from '../types/GuardaparquesTypes';
 import { guardaparqueService } from '../services/GuardaparqueService';
+import type { AxiosError } from 'axios';
+import type { BackendErrorResponse } from '../types/ErrorType';
 
 const GuardaparqueDetail = () => {
     const { id } = useParams<{ id: string }>();
@@ -38,7 +40,6 @@ const GuardaparqueDetail = () => {
     const [error, setError] = useState<string | null>(null);
     const [guardaparque, setGuardaparque] = useState<GuardaparqueResponse | null>(null);
 
-    // Estados para el diálogo elegante de eliminación y manejo de errores del backend
     const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
     const [errorMensaje, setErrorMensaje] = useState<string | null>(null);
 
@@ -71,10 +72,10 @@ const GuardaparqueDetail = () => {
             await guardaparqueService.eliminarPorId(Number(id));
             setOpenDeleteDialog(false);
             navigate("/guardaparques");
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error("Error al eliminar:", err);
-            // Captura el mensaje limpio enviado por el GlobalExceptionHandler de Spring
-            const mensajeBackend = err.response?.data?.mensaje || "Ocurrió un error al intentar eliminar el registro.";
+            const axiosError = err as AxiosError<BackendErrorResponse>;
+            const mensajeBackend = axiosError.response?.data?.mensaje || "Ocurrió un error al intentar eliminar el registro.";
             setErrorMensaje(mensajeBackend);
         }
     };

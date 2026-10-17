@@ -26,6 +26,8 @@ import PersonIcon from '@mui/icons-material/Person';
 import { useParams, useNavigate } from 'react-router-dom';
 import type { ParqueResponse } from '../types/ParquesTypes';
 import { parqueService } from '../services/ParqueService';
+import type { AxiosError } from 'axios';
+import type { BackendErrorResponse } from '../types/ErrorType';
 
 const ParqueDetail = () => {
     const { id } = useParams<{ id: string }>();
@@ -69,10 +71,10 @@ const ParqueDetail = () => {
             await parqueService.eliminarPorId(Number(id));
             setOpenDeleteDialog(false);
             navigate("/parques");
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error("Error al eliminar:", err);
-            // Captura el mensaje limpio enviado por el GlobalExceptionHandler de Spring
-            const mensajeBackend = err.response?.data?.mensaje || "Ocurrió un error al intentar eliminar el registro.";
+            const axiosError = err as AxiosError<BackendErrorResponse>;
+            const mensajeBackend = axiosError.response?.data?.mensaje || "Ocurrió un error al intentar eliminar el registro.";
             setErrorMensaje(mensajeBackend);
         }
     };
