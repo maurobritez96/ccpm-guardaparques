@@ -49,24 +49,20 @@ const Dashboard = () => {
       </Grid>
         {/* Sección de Gráficos y Reportes */}
         <Grid container spacing={3} sx={{ mt: 1 }}>
-          {/* Gráfico de Barras (Guardaparques por Parque) */}
+          <Grid size={{ xs: 12, md: 4 }}>
+            <ChartParquesPorTipo data={dashboardData?.parquesPorTipo} />
+          </Grid>
+
           <Grid size={{ xs: 12, md: 8 }}>
             <ChartGuardaparquesPorParque data={dashboardData?.guardaparquesPorParque} />
           </Grid>
 
-          {/* Gráfico de Torta (Distribución por Sexo) */}
+          <Grid size={{ xs: 12, md: 8 }}>
+            <GuardaparquesPorUbicacion data={dashboardData?.guardaparquesPorUbicacion} />
+          </Grid>
+
           <Grid size={{ xs: 12, md: 4 }}>
             <ChartGuardaparquesPorSexo data={dashboardData?.guardaparquesPorSexo} />
-          </Grid>
-
-          {/* Gráfico de Barras Horizontales (Parques por Tipo) */}
-          <Grid size={{ xs: 12, md: 6 }}>
-            <ChartParquesPorTipo data={dashboardData?.parquesPorTipo} />
-          </Grid>
-
-          {/* Tabla de Ubicación (Guardaparques por Departamento y Municipio) */}
-          <Grid size={{ xs: 12, md: 6 }}>
-            <GuardaparquesPorUbicacion data={dashboardData?.guardaparquesPorUbicacion} />
           </Grid>
         </Grid>
     </Box>

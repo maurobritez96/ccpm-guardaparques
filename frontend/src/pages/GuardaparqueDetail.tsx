@@ -5,8 +5,7 @@ import {
   Card, 
   CardContent, 
   Button, 
-  Divider, 
-  Chip, 
+  Divider,
   CircularProgress, 
   Alert, 
   Grid,
@@ -140,14 +139,12 @@ const GuardaparqueDetail = () => {
                             {`${guardaparque.apellido}, ${guardaparque.nombre}`}
                         </Typography>
                         <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+                            <Typography variant="subtitle1" color="text.secondary" sx={{ fontWeight: 'bold' }}>
+                                {guardaparque.titulo}
+                            </Typography>
                             <Typography variant="subtitle1" color="text.secondary" sx={{ fontWeight: '500' }}>
                                 DNI: {guardaparque.dni}
                             </Typography>
-                            <Chip 
-                                label={guardaparque.titulo} 
-                                variant="outlined"
-                                sx={{color: 'var(--color-accent)', borderColor: 'var(--color-accent)', fontWeight: 'bold', px: 1, py: 0.5, fontSize: '0.85rem' }}
-                            />
                         </Box>
                     </Box>
 

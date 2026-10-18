@@ -15,9 +15,9 @@ const ChartParquesPorTipo = ({ data }: ChartParquesPorTipoProps) => {
           Distribución de Parques por Tipo
         </Typography>
         
-        <Box sx={{ width: '100%', height: 350 }}>
+        <Box sx={{ width: '100%', height: 500 }}>
           <ResponsiveContainer>
-            <BarChart data={data} margin={{ top: 20, right: 30, left: 0, bottom: 40 }}>
+            <BarChart data={data} margin={{ top: 20, right: 30, left: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               
               {/* Eje X con las etiquetas de los tipos de parques */}

@@ -13,8 +13,7 @@ import {
   Paper, 
   IconButton, 
   TextField,
-  InputAdornment, 
-  Chip,
+  InputAdornment,
   Grid,
   FormControl,
   InputLabel,
@@ -232,14 +231,7 @@ const Parques = () => {
                 parques.map((parque) => (
                   <TableRow key={parque.id} hover>
                     <TableCell sx={{ fontWeight: '500' }}>{parque.nombre}</TableCell>
-                    <TableCell>
-                      <Chip 
-                        label={parque.tipoParque} 
-                        size="small" 
-                        sx={{color: 'var(--color-text-main)', borderColor: 'var(--color-text-main)'}} 
-                        variant="outlined"
-                      />
-                    </TableCell>
+                    <TableCell sx={{ fontWeight: '500' }}>{parque.tipoParque}</TableCell>
                     <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>{parque.domicilio}</TableCell>
                     <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>{parque.propietario}</TableCell>
                     <TableCell align="right">

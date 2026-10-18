@@ -141,7 +141,7 @@ const ParqueDetail = () => {
                     <Chip 
                         variant="outlined"
                         label={parque.tipoParque} 
-                        sx={{color: 'var(--color-accent)', borderColor: 'var(--color-accent)', fontWeight: 'bold', px: 1, py: 2, fontSize: '0.9rem' }}
+                        sx={{color: 'var(--color-text-main)', borderColor: 'var(--color-text-main)', fontWeight: 'bold', px: 1, py: 2, fontSize: '0.9rem' }}
                     />
                 </Box>
 

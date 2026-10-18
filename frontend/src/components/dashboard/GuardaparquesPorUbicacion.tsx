@@ -25,7 +25,7 @@ interface UbicationTableProps {
           Guardaparques por Ubicación
         </Typography>
 
-        <TableContainer component={Paper} sx={{ maxHeight: 350, boxShadow: 'none', border: '1px solid var(--color-border)' }}>
+        <TableContainer component={Paper} sx={{ maxHeight: 420, boxShadow: 'none', border: '1px solid var(--color-border)' }}>
           <Table stickyHeader aria-label="tabla ubicacion guardaparques">
             <TableHead>
               <TableRow>
