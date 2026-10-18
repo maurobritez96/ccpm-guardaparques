@@ -1,26 +1,24 @@
-import axios from 'axios';
-
-const API_URL = 'http://localhost:8080/api/reportes'; 
+import api from './Api';
 
 export const reporteService = {
   obtenerEstadisticasGenerales: async () => {
-    const response = await axios.get(`${API_URL}/dashboard`);
+    const response = await api.get(`/reportes/dashboard`);
     return response.data;
   },
   obtenerDistribucionPorSexo: async () => {
-    const response = await axios.get(`${API_URL}/guardaparques-por-sexo`);
+    const response = await api.get(`/reportes/guardaparques-por-sexo`);
     return response.data;
   },
   obtenerCantidadPorParque: async () => {
-    const response = await axios.get(`${API_URL}/guardaparques-por-parque`);
+    const response = await api.get(`/reportes/guardaparques-por-parque`);
     return response.data;
   },
   obtenerParquesPorTipo: async () => {
-    const response = await axios.get(`${API_URL}/parques-por-tipo`);
+    const response = await api.get(`/reportes/parques-por-tipo`);
     return response.data;
   },
   obtenerCantidadPorUbicacion: async () => {
-    const response = await axios.get(`${API_URL}/guardaparques-por-ubicacion`);
+    const response = await api.get(`/reportes/guardaparques-por-ubicacion`);
     return response.data;
   },
 };

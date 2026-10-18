@@ -16,6 +16,8 @@ import SaveIcon from '@mui/icons-material/Save';
 import { useParams, useNavigate } from 'react-router-dom';
 import { parqueService } from '../services/ParqueService';
 import type { ParqueRequest } from '../types/ParquesTypes';
+import type { AxiosError } from 'axios';
+import type { BackendErrorResponse } from '../types/ErrorType';
 
 // Opciones para el enum TipoParque
 const TIPOS_PARQUE = [
@@ -52,9 +54,10 @@ const ParqueForm = () => {
           setLoading(true);
           const data = await parqueService.buscarPorId(Number(id));
           setFormData(data);
-        } catch (err: any) {
+        } catch (err: unknown) {
           console.error("Error al cargar parque para editar:", err);
-          const mensajeBackend = err.response?.data?.mensaje || "No se pudieron cargar los datos del parque.";
+          const axiosError = err as AxiosError<BackendErrorResponse>;
+          const mensajeBackend = axiosError.response?.data?.mensaje || "No se pudieron cargar los datos del parque.";
           setError(mensajeBackend);
         } finally {
           setLoading(false);
@@ -82,9 +85,10 @@ const ParqueForm = () => {
         await parqueService.registrar(formData);
         navigate('/parques');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error al guardar el parque:", err);
-      const dataError = err.response?.data;
+      const axiosError = err as AxiosError<BackendErrorResponse>;
+      const dataError = axiosError.response?.data;
       
       if (dataError) {
         // Si el backend envía errores específicos por campo (Spring Validation)
@@ -119,7 +123,7 @@ const ParqueForm = () => {
         <Button 
             startIcon={<ArrowBackIcon />} 
             onClick={() => navigate(-1)}
-            sx={{ color: '#555' }}
+            sx={{ color: 'var(--color-text-main)' }}
         >
             Volver
         </Button>
@@ -127,7 +131,7 @@ const ParqueForm = () => {
 
       <Card sx={{ boxShadow: 2, borderRadius: 2 }}>
         <CardContent sx={{ p: 4 }}>
-          <Typography variant="h5" sx={{ fontWeight: 'bold', mb: 3, color: '#333' }}>
+          <Typography variant="h5" sx={{ fontWeight: 'bold', mb: 3, color: 'var(--color-text-main)' }}>
             {isEditing ? `Editar Parque` : 'Registrar Nuevo Parque'}
           </Typography>
 
@@ -262,7 +266,7 @@ const ParqueForm = () => {
                   type="submit" 
                   variant="contained" 
                   startIcon={<SaveIcon />}
-                  sx={{ backgroundColor: '#2e7d32', '&:hover': { backgroundColor: '#1b5e20' } }}
+                  sx={{ backgroundColor: 'var(--color-primary)', '&:hover': { backgroundColor: 'var(--color-primary-dark)' } }}
                   disabled={loading}
                 >
                   {isEditing ? 'Guardar Cambios' : 'Registrar Parque'}

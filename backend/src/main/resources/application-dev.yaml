@@ -2,16 +2,16 @@ spring:
   application:
     name: guardaparques
   datasource:
-    url: jdbc:postgresql://localhost:5432/guardaparques
+    url: jdbc:p6spy:postgresql://localhost:5432/guardaparques
     username: root
     password: root
-    driver-class-name: org.postgresql.Driver
+    driver-class-name: com.p6spy.engine.spy.P6SpyDriver
 
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
       ddl-auto: create-drop # Opciones: none, validate, update, create, create-drop
-    show-sql: true
+    show-sql: false
     defer-datasource-initialization: true
     properties:
       hibernate:
@@ -23,3 +23,4 @@ spring:
       mode: always
       data-locations: classpath:data.sql
       continue-on-error: false
+

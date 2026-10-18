@@ -5,8 +5,7 @@ import {
   Card, 
   CardContent, 
   Button, 
-  Divider, 
-  Chip, 
+  Divider,
   CircularProgress, 
   Alert, 
   Grid,
@@ -29,6 +28,8 @@ import ForestIcon from '@mui/icons-material/Forest';
 import { useParams, useNavigate } from 'react-router-dom';
 import type { GuardaparqueResponse } from '../types/GuardaparquesTypes';
 import { guardaparqueService } from '../services/GuardaparqueService';
+import type { AxiosError } from 'axios';
+import type { BackendErrorResponse } from '../types/ErrorType';
 
 const GuardaparqueDetail = () => {
     const { id } = useParams<{ id: string }>();
@@ -38,7 +39,6 @@ const GuardaparqueDetail = () => {
     const [error, setError] = useState<string | null>(null);
     const [guardaparque, setGuardaparque] = useState<GuardaparqueResponse | null>(null);
 
-    // Estados para el diálogo elegante de eliminación y manejo de errores del backend
     const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
     const [errorMensaje, setErrorMensaje] = useState<string | null>(null);
 
@@ -71,10 +71,10 @@ const GuardaparqueDetail = () => {
             await guardaparqueService.eliminarPorId(Number(id));
             setOpenDeleteDialog(false);
             navigate("/guardaparques");
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error("Error al eliminar:", err);
-            // Captura el mensaje limpio enviado por el GlobalExceptionHandler de Spring
-            const mensajeBackend = err.response?.data?.mensaje || "Ocurrió un error al intentar eliminar el registro.";
+            const axiosError = err as AxiosError<BackendErrorResponse>;
+            const mensajeBackend = axiosError.response?.data?.mensaje || "Ocurrió un error al intentar eliminar el registro.";
             setErrorMensaje(mensajeBackend);
         }
     };
@@ -105,7 +105,7 @@ const GuardaparqueDetail = () => {
                 <Button 
                     startIcon={<ArrowBackIcon />} 
                     onClick={() => navigate(-1)}
-                    sx={{ color: '#555' }}
+                    sx={{ color: 'var(--color-text-main)' }}
                 >
                     Volver
                 </Button>
@@ -114,14 +114,14 @@ const GuardaparqueDetail = () => {
                     <Button 
                         variant="contained" 
                         startIcon={<EditIcon />}
-                        sx={{ backgroundColor: '#1976d2', '&:hover': { backgroundColor: '#115293' } }}
+                        sx={{ backgroundColor: 'var(--color-text-main)', '&:hover': { backgroundColor: 'var(--color-text-main)' } }}
                         onClick={() => navigate(`/guardaparques/${guardaparque.id}/editar`)}
                     >
                         <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Editar</Box>
                     </Button>
                     <Button 
                         variant="outlined" 
-                        color="error" 
+                        sx={{color: 'var(--color-accent)', borderColor: 'var(--color-accent)'}}
                         startIcon={<DeleteIcon />}
                         onClick={handleOpenDeleteDialog}
                     >
@@ -135,19 +135,16 @@ const GuardaparqueDetail = () => {
                 <CardContent>
                     {/* Cabecera */}
                     <Box sx={{ mb: 3, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                        <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#333', mb: 1, textAlign: 'left' }}>
+                        <Typography variant="h4" sx={{ fontWeight: 'bold', color: 'var(--color-text-main)', mb: 1, textAlign: 'left' }}>
                             {`${guardaparque.apellido}, ${guardaparque.nombre}`}
                         </Typography>
                         <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+                            <Typography variant="subtitle1" color="text.secondary" sx={{ fontWeight: 'bold' }}>
+                                {guardaparque.titulo}
+                            </Typography>
                             <Typography variant="subtitle1" color="text.secondary" sx={{ fontWeight: '500' }}>
                                 DNI: {guardaparque.dni}
                             </Typography>
-                            <Chip 
-                                label={guardaparque.titulo} 
-                                color="primary" 
-                                variant="outlined"
-                                sx={{ fontWeight: 'bold', px: 1, py: 0.5, fontSize: '0.85rem' }}
-                            />
                         </Box>
                     </Box>
 
@@ -158,7 +155,7 @@ const GuardaparqueDetail = () => {
                         {/* Fila 1: Sexo y Fecha de Nacimiento */}
                         <Grid size={{ xs: 12, sm: 6, md: 6 }}>
                             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                                <PersonIcon color="action" sx={{ mt: 0.5 }} />
+                                <PersonIcon sx={{color: 'var(--color-text-main)', mt: 0.5 }} />
                                 <Box>
                                     <Typography variant="subtitle2" color="text.secondary">Sexo</Typography>
                                     <Typography variant="body1" sx={{ fontWeight: '500' }}>{guardaparque.sexo}</Typography>
@@ -168,7 +165,7 @@ const GuardaparqueDetail = () => {
 
                         <Grid size={{ xs: 12, sm: 6, md: 6 }}>
                             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                                <CalendarTodayIcon color="action" sx={{ mt: 0.5 }} />
+                                <CalendarTodayIcon sx={{color: 'var(--color-text-main)', mt: 0.5 }} />
                                 <Box>
                                     <Typography variant="subtitle2" color="text.secondary">Fecha de Nacimiento</Typography>
                                     <Typography variant="body1" sx={{ fontWeight: '500' }}>{guardaparque.fechaNacimiento}</Typography>
@@ -179,7 +176,7 @@ const GuardaparqueDetail = () => {
                         {/* Fila 2: Teléfono y Correo Electrónico */}
                         <Grid size={{ xs: 12, sm: 6, md: 6 }}>
                             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                                <PhoneIcon color="action" sx={{ mt: 0.5 }} />
+                                <PhoneIcon sx={{color: 'var(--color-text-main)', mt: 0.5 }} />
                                 <Box>
                                     <Typography variant="subtitle2" color="text.secondary">Teléfono</Typography>
                                     <Typography variant="body1" sx={{ fontWeight: '500' }}>{guardaparque.telefono || 'No especificado'}</Typography>
@@ -189,7 +186,7 @@ const GuardaparqueDetail = () => {
 
                         <Grid size={{ xs: 12, sm: 6, md: 6 }}>
                             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                                <EmailIcon color="action" sx={{ mt: 0.5 }} />
+                                <EmailIcon sx={{color: 'var(--color-text-main)', mt: 0.5 }} />
                                 <Box>
                                     <Typography variant="subtitle2" color="text.secondary">Correo Electrónico</Typography>
                                     <Typography variant="body1" sx={{ fontWeight: '500' }}>{guardaparque.email || 'No especificado'}</Typography>
@@ -200,7 +197,7 @@ const GuardaparqueDetail = () => {
                         {/* Fila 3: Domicilio y Municipio / Departamento */}
                         <Grid size={{ xs: 12, sm: 6, md: 6 }}>
                             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                                <LocationOnIcon color="action" sx={{ mt: 0.5 }} />
+                                <LocationOnIcon sx={{color: 'var(--color-text-main)', mt: 0.5 }} />
                                 <Box>
                                     <Typography variant="subtitle2" color="text.secondary">Domicilio</Typography>
                                     <Typography variant="body1" sx={{ fontWeight: '500' }}>{guardaparque.domicilio}</Typography>
@@ -210,7 +207,7 @@ const GuardaparqueDetail = () => {
 
                         <Grid size={{ xs: 12, sm: 6, md: 6 }}>
                             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                                <BadgeIcon color="action" sx={{ mt: 0.5 }} />
+                                <BadgeIcon sx={{color: 'var(--color-text-main)', mt: 0.5 }} />
                                 <Box>
                                     <Typography variant="subtitle2" color="text.secondary">Municipio / Departamento</Typography>
                                     <Typography variant="body1" sx={{ fontWeight: '500' }}>{`${guardaparque.municipio}, ${guardaparque.departamento}`}</Typography>
@@ -224,14 +221,14 @@ const GuardaparqueDetail = () => {
                                 onClick={() => guardaparque.parque && navigate(`/parques/${guardaparque.parque.id}`)}
                                 sx={{ 
                                     p: 2.5, 
-                                    backgroundColor: '#f9f9f9', 
+                                    backgroundColor: 'var(--color-bg)', 
                                     borderRadius: 2, 
-                                    border: '1px solid #eee',
+                                    border: '1px solid var(--color-border)',
                                     cursor: guardaparque.parque ? 'pointer' : 'default',
                                     transition: 'all 0.2s ease-in-out',
                                     '&:hover': guardaparque.parque ? {
-                                        backgroundColor: '#f1f8f1',
-                                        borderColor: '#2e7d32',
+                                        backgroundColor: 'var(--color-bg)',
+                                        borderColor: 'var(--color-primary)',
                                         boxShadow: 1
                                     } : {}
                                 }}
@@ -247,7 +244,7 @@ const GuardaparqueDetail = () => {
                                     variant="body1" 
                                     sx={{ 
                                         fontWeight: 'bold', 
-                                        color: guardaparque.parque ? '#2e7d32' : 'text.disabled',
+                                        color: guardaparque.parque ? 'var(--color-primary)' : 'text.disabled',
                                         textDecoration: guardaparque.parque ? 'underline' : 'none'
                                     }}
                                 >
@@ -266,7 +263,7 @@ const GuardaparqueDetail = () => {
 
             {/* Diálogo Elegante de Confirmación de Eliminación */}
             <Dialog open={openDeleteDialog} onClose={() => setOpenDeleteDialog(false)} maxWidth="sm" fullWidth>
-                <DialogTitle sx={{ fontWeight: 'bold', color: '#333' }}>Confirmar eliminación</DialogTitle>
+                <DialogTitle sx={{ fontWeight: 'bold', color: 'var(--color-text-main)' }}>Confirmar eliminación</DialogTitle>
                 <DialogContent>
                     <DialogContentText sx={{ mb: 2 }}>
                         ¿Estás seguro de que deseas eliminar este guardaparque?
@@ -281,7 +278,7 @@ const GuardaparqueDetail = () => {
                     <Button onClick={() => setOpenDeleteDialog(false)} color="inherit" variant="outlined">
                         Cancelar
                     </Button>
-                    <Button onClick={handleConfirmDelete} color="error" variant="contained" autoFocus>
+                    <Button onClick={handleConfirmDelete} sx={{backgroundColor: 'var(--color-accent)'}} variant="contained" autoFocus>
                         Eliminar
                     </Button>
                 </DialogActions>

@@ -1,239 +1,109 @@
-# Guardaparques API
+# Backend | CCPM Gestión de Guardaparques
 
-Backend desarrollado en Java con Spring Boot para la gestión de parques, guardaparques y reportes estadísticos de un sistema de conservación y administración territorial.
+API REST para administrar parques, guardaparques y reportes. Está implementada con Spring Boot y persiste la información en PostgreSQL.
 
-## Descripción del proyecto
+## Tecnologías
 
-Esta aplicación expone una API REST para registrar, consultar, actualizar y eliminar:
+- Java 17 y Spring Boot 3.2.5
+- Maven (Maven Wrapper incluido)
+- Spring Web, Spring Data JPA, Hibernate y Bean Validation
+- PostgreSQL 16 y P6Spy
+- MapStruct y Lombok
+- Springdoc OpenAPI / Swagger UI
 
-- Parques
-- Guardaparques
-- Reportes y estadísticas por sexo, tipo de parque, cantidad por ubicación y dashboard general
+## Requisitos
 
-La solución está orientada a un modelo de negocio con relaciones entre parques y guardaparques, utilizando PostgreSQL como motor de base de datos y JPA/Hibernate para persistencia.
+- JDK 17
+- Docker con Docker Compose v2 para usar el PostgreSQL incluido, o PostgreSQL 16 instalado localmente
 
-## Stack tecnológico
+## Ejecución con Docker Compose
 
-- Java 17
-- Spring Boot 3.2.5
-- Maven
-- PostgreSQL 16
-- Spring Data JPA
-- Hibernate
-- Spring Validation
-- Springdoc OpenAPI (Swagger)
-- Lombok
-- MapStruct
-
-## Arquitectura
-
-El proyecto sigue una arquitectura basada en capas:
-
-- `controller`: expone los endpoints REST
-- `service`: lógica de negocio
-- `repository`: acceso a datos con Spring Data JPA
-- `model`: entidades JPA
-- `dto`: request/response para transferencia de datos
-- `mapper`: conversión entre entidades y DTOs
-- `specification`: filtros dinámicos para consultas
-- `exception`: manejo centralizado de errores
-- `config`: configuración de Swagger y web
-
-## Base de datos
-
-Se utiliza PostgreSQL con una base llamada `guardaparques`.
-
-Configuración por defecto en `src/main/resources/application.yaml`:
-
-- URL: `jdbc:postgresql://localhost:5432/guardaparques`
-- Usuario: `root`
-- Contraseña: `root`
-
-El archivo `src/main/resources/data.sql` precarga datos iniciales de ejemplo para parques y guardaparques.
-
-## Requisitos previos
-
-- Java 17+
-- Maven 3.9+
-- Docker y Docker Compose
-- PostgreSQL (o levantarlo con Docker como se indica a continuación)
-
-## Levantar la base de datos con Docker
-
-Desde la raíz del proyecto:
+La forma más sencilla de ejecutar el sistema completo está documentada en el [README de la raíz](../README.MD). Desde la raíz del repositorio, se pueden iniciar únicamente la base de datos y luego ejecutar la API localmente:
 
 ```bash
-docker compose up -d
+docker compose up -d database
 ```
 
-Esto levanta un contenedor PostgreSQL en el puerto `5432`.
+La base queda disponible en `localhost:5432`, con base `guardaparques`, usuario `root` y contraseña `root`.
 
-## Ejecutar la aplicación
+## Ejecución local
 
-Opción 1: con Maven
+Ejecuta los comandos desde la carpeta `backend/` y activa el perfil `dev`.
+
+Linux/macOS:
 
 ```bash
-./mvnw spring-boot:run
+SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run
 ```
 
-Opción 2: con Maven wrapper en Windows
+Windows PowerShell:
 
 ```powershell
-mvnw.cmd spring-boot:run
+$env:SPRING_PROFILES_ACTIVE = "dev"
+.\mvnw.cmd spring-boot:run
 ```
 
-La API queda disponible en:
+La API queda disponible en `http://localhost:8080`. Swagger UI está en `http://localhost:8080/swagger-ui/index.html` y la definición OpenAPI en `http://localhost:8080/v3/api-docs`.
 
-```text
-http://localhost:8080
+Para compilar y ejecutar las pruebas:
+
+```bash
+./mvnw verify
 ```
 
-Swagger UI:
+En Windows PowerShell:
+
+```powershell
+.\mvnw.cmd verify
+```
+
+## Configuración y datos
+
+La configuración para desarrollo está en `src/main/resources/application-dev.yaml`. Con el perfil `dev`, la conexión predeterminada es:
+
+- URL: `jdbc:p6spy:postgresql://localhost:5432/guardaparques`
+- Usuario: `root`
+- Contraseña: `root`
+- `ddl-auto`: `create-drop`
+- Inicialización: `src/main/resources/data.sql`
+
+El esquema se elimina y vuelve a crear al iniciar la aplicación, y el script carga los datos iniciales. Por eso, los registros creados durante la ejecución no se conservan al reiniciar el backend. No usar este perfil con información que se necesite conservar.
+
+La configuración `application-prod.yaml` está destinada a otro entorno y requiere `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`; no es necesaria para los comandos de desarrollo de esta guía.
+
+## Estructura
 
 ```text
-http://localhost:8080/swagger-ui/index.html
+src/main/java/com/ccpm/guardaparques/
+├── config/          # Configuración web y OpenAPI
+├── controller/      # Endpoints REST
+├── dto/             # Modelos de entrada y salida
+├── exception/       # Manejo de errores
+├── mapper/          # Conversión entre entidades y DTOs
+├── model/           # Entidades JPA
+├── repository/      # Acceso a datos
+├── service/         # Lógica de negocio
+├── specification/   # Filtros dinámicos de consultas
+└── GuardaparquesApplication.java
+
+src/main/resources/
+├── application-dev.yaml
+├── application-prod.yaml
+└── data.sql
 ```
 
 ## Endpoints principales
 
-### Parques
+- `GET /api/parques` y `GET /api/parques/{id}`; también permite crear, actualizar y eliminar parques.
+- `GET /api/guardaparques` y `GET /api/guardaparques/{id}`; también permite crear, actualizar y eliminar guardaparques.
+- `GET /api/reportes/dashboard`
+- `GET /api/reportes/guardaparques-por-sexo`
+- `GET /api/reportes/guardaparques-por-parque`
+- `GET /api/reportes/parques-por-tipo`
+- `GET /api/reportes/guardaparques-por-ubicacion`
 
-- `GET /api/parques` — listar parques con filtros opcionales
-  - Parámetros: `nombre`, `tipoParque`, `propietario`
-- `GET /api/parques/{id}` — buscar parque por ID
-- `POST /api/parques` — crear nuevo parque
-- `PUT /api/parques/{id}` — actualizar parque
-- `DELETE /api/parques/{id}` — eliminar parque
-
-### Guardaparques
-
-- `GET /api/guardaparques` — listar guardaparques con filtros opcionales
-  - Parámetros: `apellido`, `nombre`, `departamento`, `parqueId`
-- `GET /api/guardaparques/{id}` — buscar guardaparque por ID
-- `POST /api/guardaparques` — crear guardaparque
-- `PUT /api/guardaparques/{id}` — actualizar guardaparque
-- `DELETE /api/guardaparques/{id}` — eliminar guardaparque
-
-### Reportes y dashboard
-
-- `GET /api/reportes/dashboard` — métricas generales del sistema
-- `GET /api/reportes/guardaparques-por-sexo` — distribución de guardaparques por sexo
-- `GET /api/reportes/guardaparques-por-parque` — cantidad de guardaparques por parque
-- `GET /api/reportes/parques-por-tipo` — distribución de parques por tipo
-- `GET /api/reportes/guardaparques-por-ubicacion` — cantidad por departamento/municipio
-
-## Modelos principales
-
-### `Parque`
-
-Campos:
-
-- `id`
-- `tipoParque` (`NACIONAL`, `PROVINCIAL`, `PRIVADO`)
-- `nombre`
-- `fechaInauguracion`
-- `domicilio`
-- `latitud`
-- `longitud`
-- `cantidadEspecies`
-- `propietario`
-
-### `Guardaparque`
-
-Campos:
-
-- `id`
-- `apellido`
-- `nombre`
-- `dni`
-- `titulo`
-- `sexo`
-- `telefono`
-- `email`
-- `fechaNacimiento`
-- `departamento`
-- `municipio`
-- `domicilio`
-- `parque` (relación muchos-a-uno con `Parque`)
-
-## Relación de negocio
-
-Un guardaparque puede estar asignado a un único parque, mientras que un parque puede tener varios guardaparques asociados.
-
-## Datos de ejemplo
-
-El proyecto incluye seed data con parques y guardaparques de Misiones, Argentina. Por ejemplo:
-
-- Parque Nacional Iguazú
-- Parque Provincial Urugua-í
-- Parque Provincial Moconá
-
-## Estructura de carpetas
-
-```text
-src/
-├── main/
-│   ├── java/com/ccpm/guardaparques/
-│   │   ├── config/
-│   │   ├── controller/
-│   │   ├── dto/
-│   │   ├── exception/
-│   │   ├── mapper/
-│   │   ├── model/
-│   │   ├── repository/
-│   │   ├── service/
-│   │   ├── specification/
-│   │   └── GuardaparquesApplication.java
-│   └── resources/
-│       ├── application.yaml
-│       └── data.sql
-└── test/
-    └── java/com/ccpm/guardaparques/
-```
-
-## Swagger / documentación de API
-
-La API está documentada con Springdoc OpenAPI. El archivo de configuración de Swagger se encuentra en:
-
-- `src/main/java/com/ccpm/guardaparques/config/SwaggerConfig.java`
-
-Permite visualizar y probar los endpoints desde una UI interactiva.
-
-## Manejo de errores
-
-La aplicación cuenta con un `GlobalExceptionHandler` para centralizar respuestas de error, con validaciones y mensajes más claros para clientes.
-
-## Ejemplo de uso
-
-Obtener todos los parques:
+Ejemplo:
 
 ```bash
 curl http://localhost:8080/api/parques
 ```
-
-Crear un parque:
-
-```bash
-curl -X POST http://localhost:8080/api/parques \
-  -H "Content-Type: application/json" \
-  -d '{
-    "tipoParque": "NACIONAL",
-    "nombre": "Parque de ejemplo",
-    "fechaInauguracion": "2024-01-15",
-    "domicilio": "Calle Falsa 123",
-    "latitud": -26.1234,
-    "longitud": -54.5678,
-    "cantidadEspecies": 500,
-    "propietario": "Municipio"
-  }'
-```
-
-## Consideraciones
-
-- La propiedad `ddl-auto` está configurada como `create-drop`, por lo que al reiniciar la aplicación se recrea el esquema y se vuelven a ejecutar los scripts de carga.
-- Para entornos de desarrollo local, conviene mantener PostgreSQL levantado con Docker para reproducibilidad.
-
-
-## Licencia
-
-No se especifica licencia en el proyecto. 

@@ -31,7 +31,7 @@ const AppSidebar = ({
   handleDrawerToggle 
 }: AppSidebarProps) => {
   const navigate = useNavigate();
-  const location = useLocation(); // Útil si quieres marcar cuál pestaña está activa
+  const location = useLocation();
 
   const menuItems = [
     { text: 'Dashboard', icon: <DashboardIcon />, path: '/' },
@@ -40,29 +40,34 @@ const AppSidebar = ({
   ];
 
   const drawerContent = (
-    <Box>
+    <Box sx={{ backgroundColor: 'var(--color-surface)', height: '100%' }}>
       <Toolbar /> {/* Espaciador para alinear con el AppBar */}
-      <Box sx={{ overflow: 'auto', mt: 2 }}>
+      <Box sx={{ overflow: 'auto', mt: 2, px: 1.5 }}>
         <List>
           {menuItems.map((item) => {
             const isSelected = location.pathname === item.path;
             return (
-              <ListItem key={item.text} disablePadding>
+              <ListItem key={item.text} disablePadding sx={{ mb: 1 }}>
                 <ListItemButton 
                   selected={isSelected}
                   onClick={() => {
                     navigate(item.path);
-                    if (isMobile) handleDrawerToggle(); // Cierra el menú en celular al hacer click
+                    if (isMobile) handleDrawerToggle();
                   }}
                   sx={{
+                    borderRadius: '8px',
                     '&.Mui-selected': {
-                      backgroundColor: '#e8f5e9',
-                      '&:hover': { backgroundColor: '#c8e6c9' },
-                      '& .MuiListItemIcon-root': { color: '#2e7d32' },
+                      backgroundColor: 'var(--color-primary-dark)', // Fondo sutil usando color primario
+                      '&:hover': { backgroundColor: 'var(--color-primary)' },
+                      '& .MuiListItemIcon-root': { color: 'var(--color-surface)' },
+                      '& .MuiListItemText-primary': { color: 'var(--color-surface)' },
+                    },
+                    '&:hover': {
+                      backgroundColor: 'var(--color-border)',
                     }
                   }}
                 >
-                  <ListItemIcon sx={{ color: isSelected ? '#2e7d32' : 'inherit' }}>
+                  <ListItemIcon sx={{ color: isSelected ? 'var(--color-surface)' : 'var(--color-text-main)' }}>
                     {item.icon}
                   </ListItemIcon>
                   <ListItemText 
@@ -71,7 +76,7 @@ const AppSidebar = ({
                       primary: {
                         sx: {
                           fontWeight: "bold",
-                          color: "text.primary",
+                          color: isSelected ? 'var(--color-surface)' : 'var(--color-text-main)',
                         },
                       },
                     }} 
@@ -87,8 +92,16 @@ const AppSidebar = ({
 
   return (
     <>
-      {/* Barra superior institucional */}
-      <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1, backgroundColor: '#2e7d32' }}>
+      {/* Barra superior institucional usando el color primario global */}
+      <AppBar 
+        position="fixed" 
+        sx={{ 
+          zIndex: (theme) => theme.zIndex.drawer + 1, 
+          backgroundColor: 'var(--color-primary)',
+          boxShadow: 'none',
+          borderBottom: '1px solid var(--color-border)'
+        }}
+      >
         <Toolbar>
           {/* Botón Hamburguesa visible solo en celulares/tablets */}
           {isMobile && (
@@ -103,7 +116,7 @@ const AppSidebar = ({
             </IconButton>
           )}
 
-          <Typography variant="h6" noWrap component="div">
+          <Typography variant="h6" noWrap component="div" sx={{ fontWeight: 'bold', color: 'var(--color-surface)' }}>
             Gestión de Guardaparques
           </Typography>
         </Toolbar>
@@ -114,29 +127,29 @@ const AppSidebar = ({
         component="nav"
         sx={{ width: { md: drawerWidth }, flexShrink: { md: 0 } }}
       >
-        {/* Drawer para Celulares (Temporal / Desplegable) */}
+        {/* Drawer para Celulares */}
         {isMobile ? (
           <Drawer
             variant="temporary"
             open={mobileOpen}
             onClose={handleDrawerToggle}
             ModalProps={{
-              keepMounted: true, // Mejora el rendimiento en dispositivos móviles
+              keepMounted: true,
             }}
             sx={{
               display: { xs: 'block', md: 'none' },
-              [`& .MuiDrawer-paper`]: { boxSizing: 'border-box', width: drawerWidth },
+              [`& .MuiDrawer-paper`]: { boxSizing: 'border-box', width: drawerWidth, borderRight: '1px solid var(--color-border)' },
             }}
           >
             {drawerContent}
           </Drawer>
         ) : (
-          /* Drawer para Escritorio (Permanente / Fijo) */
+          /* Drawer para Escritorio */
           <Drawer
             variant="permanent"
             sx={{
               display: { xs: 'none', md: 'block' },
-              [`& .MuiDrawer-paper`]: { width: drawerWidth, boxSizing: 'border-box' },
+              [`& .MuiDrawer-paper`]: { width: drawerWidth, boxSizing: 'border-box', borderRight: '1px solid var(--color-border)' },
             }}
             open
           >

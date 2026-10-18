@@ -18,6 +18,8 @@ import { guardaparqueService } from '../services/GuardaparqueService';
 import { parqueService } from '../services/ParqueService';
 import type { GuardaparqueRequest } from '../types/GuardaparquesTypes';
 import type { ParqueResponse } from '../types/ParquesTypes';
+import type { AxiosError } from 'axios';
+import type { BackendErrorResponse } from '../types/ErrorType';
 
 const initialFormData: GuardaparqueRequest = {
     apellido: '',
@@ -72,9 +74,10 @@ const GuardaparqueForm = () => {
             parqueId: data.parque ? data.parque.id : 0,
           });
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Error al cargar datos:", err);
-        const mensajeBackend = err.response?.data?.mensaje || "No se pudieron cargar los datos necesarios para el formulario.";
+        const axiosError = err as AxiosError<BackendErrorResponse>;
+        const mensajeBackend = axiosError.response?.data?.mensaje || "No se pudieron cargar los datos necesarios para el formulario.";
         setError(mensajeBackend);
       } finally {
         setLoading(false);
@@ -101,9 +104,10 @@ const GuardaparqueForm = () => {
         await guardaparqueService.registrar(formData);
         navigate('/guardaparques');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error al guardar el guardaparque:", err);
-      const dataError = err.response?.data;
+      const axiosError = err as AxiosError<BackendErrorResponse>;
+      const dataError = axiosError.response?.data;
 
       if (dataError) {
         // Si el backend envía errores específicos por campo (Spring Validation)
@@ -138,7 +142,7 @@ const GuardaparqueForm = () => {
         <Button 
                 startIcon={<ArrowBackIcon />} 
                 onClick={() => navigate(-1)}
-                sx={{ color: '#555' }}
+                sx={{ color: 'var(--color-text-main)' }}
             >
                 Volver
             </Button>
@@ -146,7 +150,7 @@ const GuardaparqueForm = () => {
 
       <Card sx={{ boxShadow: 2, borderRadius: 2 }}>
         <CardContent sx={{ p: 4 }}>
-          <Typography variant="h5" sx={{ fontWeight: 'bold', mb: 3, color: '#333' }}>
+          <Typography variant="h5" sx={{ fontWeight: 'bold', mb: 3, color: 'var(--color-text-main)' }}>
             {isEditing ? `Editar Guardaparque` : 'Registrar Nuevo Guardaparque'}
           </Typography>
 
@@ -331,7 +335,7 @@ const GuardaparqueForm = () => {
                   type="submit" 
                   variant="contained" 
                   startIcon={<SaveIcon />}
-                  sx={{ backgroundColor: '#2e7d32', '&:hover': { backgroundColor: '#1b5e20' } }}
+                  sx={{ backgroundColor: 'var(--color-primary)', '&:hover': { backgroundColor: 'var(--color-primary-dark)' } }}
                   disabled={loading}
                 >
                   {isEditing ? 'Guardar Cambios' : 'Registrar Guardaparque'}

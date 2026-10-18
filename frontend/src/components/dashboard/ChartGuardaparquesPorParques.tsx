@@ -53,7 +53,7 @@ const ChartGuardaparquesPorParques = ({ data }: ChartParquesProps) => {
   return (
     <Card sx={{ boxShadow: 2, borderRadius: 2, height: '100%' }}>
       <CardContent>
-        <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold', color: '#333' }}>
+        <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold', color: 'var(--color-text-main)' }}>
           Guardaparques por Parque
         </Typography>
         
@@ -74,7 +74,7 @@ const ChartGuardaparquesPorParques = ({ data }: ChartParquesProps) => {
                   value="Cantidad de Guardaparques" 
                   position="bottom" 
                   offset={15} 
-                  style={{ textAnchor: 'middle', fill: '#666', fontSize: 14, fontWeight: 500 }} 
+                  style={{ textAnchor: 'middle', fill: 'var(--color-text-muted)', fontSize: 14, fontWeight: 500 }} 
                 />
               </XAxis>
 
@@ -99,10 +99,10 @@ const ChartGuardaparquesPorParques = ({ data }: ChartParquesProps) => {
               <Bar 
                 dataKey="cantidad" 
                 name="Cantidad de Guardaparques"
-                fill="#2e7d32" 
+                fill="var(--color-primary)" 
                 radius={[0, 4, 4, 0]}
                 barSize={25} // Barras más angostas y estilizadas
-                label={{ position: 'right', fill: '#666', fontSize: 14 }}
+                label={{ position: 'right', fill: 'var(--color-text-muted)', fontSize: 14 }}
               />
             </BarChart>
           </ResponsiveContainer>

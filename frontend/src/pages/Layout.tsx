@@ -32,7 +32,7 @@ const Layout = () => {
         sx={{ 
           flexGrow: 1, 
           p: 3, 
-          backgroundColor: '#FFFF', 
+          backgroundColor: 'var(--color-bg)', 
           minHeight: '100vh', 
           width: { md: `calc(100% - ${drawerWidth}px)` } 
         }}
