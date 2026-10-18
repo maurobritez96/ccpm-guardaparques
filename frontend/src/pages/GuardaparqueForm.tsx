@@ -142,7 +142,7 @@ const GuardaparqueForm = () => {
         <Button 
                 startIcon={<ArrowBackIcon />} 
                 onClick={() => navigate(-1)}
-                sx={{ color: '#555' }}
+                sx={{ color: 'var(--color-text-main)' }}
             >
                 Volver
             </Button>
@@ -150,7 +150,7 @@ const GuardaparqueForm = () => {
 
       <Card sx={{ boxShadow: 2, borderRadius: 2 }}>
         <CardContent sx={{ p: 4 }}>
-          <Typography variant="h5" sx={{ fontWeight: 'bold', mb: 3, color: '#333' }}>
+          <Typography variant="h5" sx={{ fontWeight: 'bold', mb: 3, color: 'var(--color-text-main)' }}>
             {isEditing ? `Editar Guardaparque` : 'Registrar Nuevo Guardaparque'}
           </Typography>
 
@@ -335,7 +335,7 @@ const GuardaparqueForm = () => {
                   type="submit" 
                   variant="contained" 
                   startIcon={<SaveIcon />}
-                  sx={{ backgroundColor: '#2e7d32', '&:hover': { backgroundColor: '#1b5e20' } }}
+                  sx={{ backgroundColor: 'var(--color-primary)', '&:hover': { backgroundColor: 'var(--color-primary-dark)' } }}
                   disabled={loading}
                 >
                   {isEditing ? 'Guardar Cambios' : 'Registrar Guardaparque'}

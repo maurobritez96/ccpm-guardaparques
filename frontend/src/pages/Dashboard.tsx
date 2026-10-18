@@ -38,7 +38,7 @@ const Dashboard = () => {
 
   return (
     <Box>
-      <Typography variant="h4" sx={{ mb: 4, fontWeight: 'bold', color: '#333' }}>
+      <Typography variant="h4" sx={{ mb: 4, fontWeight: 'bold', color: 'var(--color-text-main)' }}>
         Panel de estadísticas
       </Typography>
 
@@ -46,6 +46,7 @@ const Dashboard = () => {
       <Grid container spacing={3} sx={{ mb: 4 }}>
         <Kpis dashboardData={dashboardData!} />
 
+      </Grid>
         {/* Sección de Gráficos y Reportes */}
         <Grid container spacing={3} sx={{ mt: 1 }}>
           {/* Gráfico de Barras (Guardaparques por Parque) */}
@@ -68,7 +69,6 @@ const Dashboard = () => {
             <GuardaparquesPorUbicacion data={dashboardData?.guardaparquesPorUbicacion} />
           </Grid>
         </Grid>
-      </Grid>
     </Box>
   );
 }

@@ -11,7 +11,7 @@ const ChartParquesPorTipo = ({ data }: ChartParquesPorTipoProps) => {
   return (
     <Card sx={{ boxShadow: 2, borderRadius: 2, height: '100%' }}>
       <CardContent>
-        <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold', color: '#333' }}>
+        <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold', color: 'var(--color-text-main)' }}>
           Distribución de Parques por Tipo
         </Typography>
         
@@ -37,7 +37,7 @@ const ChartParquesPorTipo = ({ data }: ChartParquesPorTipoProps) => {
                   value="Cantidad de Parques" 
                   angle={-90} 
                   position="insideLeft" 
-                  style={{ textAnchor: 'middle', fill: '#666', fontSize: 14, fontWeight: 500 }} 
+                  style={{ textAnchor: 'middle', fill: 'var(--color-text-muted)', fontSize: 14, fontWeight: 500 }} 
                   offset={15}
                 />
               </YAxis>
@@ -47,10 +47,10 @@ const ChartParquesPorTipo = ({ data }: ChartParquesPorTipoProps) => {
               <Bar 
                 dataKey="cantidad"
                 name="Cantidad de Parques"
-                fill="#1976d2" 
+                fill="var(--color-accent)" 
                 radius={[4, 4, 0, 0]} 
                 barSize={50}
-                label={{ position: 'top', fill: '#666', fontSize: 14 }}
+                label={{ position: 'top', fill: 'var(--color-text-main)', fontSize: 14 }}
               />
             </BarChart>
           </ResponsiveContainer>

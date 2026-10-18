@@ -21,17 +21,17 @@ interface UbicationTableProps {
   return (
     <Card sx={{ boxShadow: 2, borderRadius: 2, height: '100%' }}>
       <CardContent>
-        <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold', color: '#333' }}>
+        <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold', color: 'var(--color-text-main)' }}>
           Guardaparques por Ubicación
         </Typography>
 
-        <TableContainer component={Paper} sx={{ maxHeight: 350, boxShadow: 'none', border: '1px solid #e0e0e0' }}>
+        <TableContainer component={Paper} sx={{ maxHeight: 350, boxShadow: 'none', border: '1px solid var(--color-border)' }}>
           <Table stickyHeader aria-label="tabla ubicacion guardaparques">
             <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: 'bold', backgroundColor: '#f5f5f5' }}>Departamento</TableCell>
-                <TableCell sx={{ fontWeight: 'bold', backgroundColor: '#f5f5f5' }}>Municipio</TableCell>
-                <TableCell align="right" sx={{ fontWeight: 'bold', backgroundColor: '#f5f5f5' }}>Cantidad</TableCell>
+                <TableCell sx={{ fontWeight: 'bold', backgroundColor: 'var(--color-table-header)' }}>Departamento</TableCell>
+                <TableCell sx={{ fontWeight: 'bold', backgroundColor: 'var(--color-table-header)' }}>Municipio</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 'bold', backgroundColor: 'var(--color-table-header)' }}>Cantidad</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>

@@ -8,14 +8,14 @@ interface ChartGuardaparquesPorSexoProps {
 }
 
 // Colores institucionales / agradables para la torta
-const COLORS = ['#1976d2', '#2e7d32', '#ed6c02', '#9c27b0', '#00bcd4'];
+const COLORS = ['var(--color-primary)', 'var(--color-accent)', 'var(--color-text-muted)'];
 
 const ChartGuardaparquesPorSexo = ({ data }: ChartGuardaparquesPorSexoProps) => {
 
   return (
     <Card sx={{ boxShadow: 2, borderRadius: 2, height: '100%' }}>
       <CardContent>
-        <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold', color: '#333' }}>
+        <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold', color: 'var(--color-text-main)' }}>
           Guardaparques por Sexo
         </Typography>
         
@@ -33,7 +33,7 @@ const ChartGuardaparquesPorSexo = ({ data }: ChartGuardaparquesPorSexoProps) => 
                 nameKey="etiqueta"
                 label
               >
-                {data?.map((entry, index) => (
+                {data?.map((entr, index) => (
                   <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>

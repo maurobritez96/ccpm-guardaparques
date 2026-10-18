@@ -130,16 +130,16 @@ const Guardaparques = () => {
   };
 
   return (
-    <Box sx={{ p: { xs: 1, md: 3 } }}>
+    <Box >
       {/* Cabecera */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
-        <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#333', fontSize: { xs: '1.5rem', md: '2.125rem' } }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
+        <Typography variant="h4" sx={{ fontWeight: 'bold', color: 'var(--color-text-main)', fontSize: { xs: '1.5rem', md: '2.125rem' } }}>
           Gestión de Guardaparques
         </Typography>
         <Button 
           variant="contained" 
           startIcon={<AddIcon />}
-          sx={{ backgroundColor: '#2e7d32', '&:hover': { backgroundColor: '#1b5e20' } }}
+          sx={{ backgroundColor: 'var(--color-primary-dark)', '&:hover': { backgroundColor: 'var(--color-primary-dark' } }}
           onClick={() => navigate('/guardaparques/nuevo')}
         >
           Nuevo Guardaparque
@@ -189,7 +189,7 @@ const Guardaparques = () => {
             />
           </Grid>
           <Grid size={{xs: 12, md: 3}} sx={{ display: 'flex', gap: 1 }}>
-            <Button type="submit" variant="contained" size="medium" fullWidth sx={{ backgroundColor: '#1976d2' }}>
+            <Button type="submit" variant="contained" size="medium" fullWidth sx={{ backgroundColor: 'var(--color-text-main)' }}>
               Buscar
             </Button>
             <Button type="button" variant="outlined" color="inherit" size="medium" onClick={limpiarFiltros} title="Limpiar filtros">
@@ -207,7 +207,7 @@ const Guardaparques = () => {
       ) : (
         <TableContainer component={Paper} sx={{ boxShadow: 2, borderRadius: 2, overflowX: 'auto' }}>
           <Table aria-label="tabla de guardaparques">
-            <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
+            <TableHead sx={{ backgroundColor: 'var(--color-table-header)' }}>
               <TableRow>
                 <TableCell sx={{ fontWeight: 'bold' }}>Nombre y Apellido</TableCell>
                 {/* Oculto en celulares para evitar scroll horizontal */}
@@ -230,7 +230,7 @@ const Guardaparques = () => {
                     </TableCell>
                     <TableCell align="right">
                       <IconButton 
-                        color="primary" 
+                        sx={{color: 'var(--color-text-main)'}}
                         size="small" 
                         title="Ver detalle"
                         onClick={() => navigate(`/guardaparques/${g.id}`)}
@@ -238,7 +238,7 @@ const Guardaparques = () => {
                         <VisibilityIcon />
                       </IconButton>
                       <IconButton 
-                        color="error" 
+                        sx={{color: 'var(--color-accent)'}}
                         size="small" 
                         title="Eliminar"
                         onClick={(e) => handleOpenDeleteDialog(g.id, e)}
@@ -262,7 +262,7 @@ const Guardaparques = () => {
 
       {/* Diálogo Elegante de Confirmación de Eliminación */}
       <Dialog open={openDeleteDialog} onClose={() => setOpenDeleteDialog(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ fontWeight: 'bold', color: '#333' }}>Confirmar eliminación</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 'bold', color: 'var(--color-text-main)' }}>Confirmar eliminación</DialogTitle>
         <DialogContent>
           <DialogContentText sx={{ mb: 2 }}>
             ¿Estás seguro de que deseas eliminar este guardaparque?
@@ -277,7 +277,7 @@ const Guardaparques = () => {
           <Button onClick={() => setOpenDeleteDialog(false)} color="inherit" variant="outlined">
             Cancelar
           </Button>
-          <Button onClick={handleConfirmDelete} color="error" variant="contained" autoFocus>
+          <Button onClick={handleConfirmDelete} sx={{backgroundColor: 'var(--color-accent)'}} variant="contained" autoFocus>
             Eliminar
           </Button>
         </DialogActions>

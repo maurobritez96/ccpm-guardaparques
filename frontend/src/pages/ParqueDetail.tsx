@@ -104,7 +104,7 @@ const ParqueDetail = () => {
             <Button 
                 startIcon={<ArrowBackIcon />} 
                 onClick={() => navigate(-1)}
-                sx={{ color: '#555' }}
+                sx={{ color: 'var(--color-text-main)' }}
             >
                 Volver
             </Button>
@@ -113,14 +113,14 @@ const ParqueDetail = () => {
                 <Button 
                     variant="contained" 
                     startIcon={<EditIcon />}
-                    sx={{ backgroundColor: '#1976d2', '&:hover': { backgroundColor: '#115293' } }}
+                    sx={{ backgroundColor: 'var(--color-text-main)', '&:hover': { backgroundColor: 'var(--color-text-main)' } }}
                     onClick={() => navigate(`/parques/${parque.id}/editar`)}
                 >
                     <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Editar</Box>
                 </Button>
                 <Button 
                     variant="outlined" 
-                    color="error" 
+                    sx={{color: 'var(--color-accent)', borderColor: 'var(--color-accent)'}}
                     startIcon={<DeleteIcon />}
                     onClick={handleOpenDeleteDialog}
                 >
@@ -134,14 +134,14 @@ const ParqueDetail = () => {
             {/* Título y Tipo de Parque */}
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2, mb: 3 }}>
                     <Box>
-                        <Typography variant="h5" sx={{ fontWeight: 'bold', color: '#333' }}>
+                        <Typography variant="h5" sx={{ fontWeight: 'bold', color: 'var(--color-text-main)' }}>
                             {parque.nombre}
                         </Typography>
                     </Box>
                     <Chip 
+                        variant="outlined"
                         label={parque.tipoParque} 
-                        color={parque.tipoParque === 'NACIONAL' ? 'primary' : 'success'} 
-                        sx={{ fontWeight: 'bold', px: 1, py: 2, fontSize: '0.9rem' }}
+                        sx={{color: 'var(--color-accent)', borderColor: 'var(--color-accent)', fontWeight: 'bold', px: 1, py: 2, fontSize: '0.9rem' }}
                     />
                 </Box>
 
@@ -154,7 +154,7 @@ const ParqueDetail = () => {
                             {/* Domicilio */}
                             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                                    <LocationOnIcon color="action" sx={{ mt: 0.5 }} />
+                                    <LocationOnIcon sx={{color: 'var(--color-text-main)', mt: 0.5 }} />
                                     <Box>
                                         <Typography variant="subtitle2" color="textSecondary">Ubicación</Typography>
                                         <Typography variant="body1" sx={{ fontWeight: '500' }}>{parque.domicilio}</Typography>
@@ -165,7 +165,7 @@ const ParqueDetail = () => {
                             {/* Fecha de Inauguración */}
                             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                                    <CalendarTodayIcon color="action" sx={{ mt: 0.5 }} />
+                                    <CalendarTodayIcon sx={{color: 'var(--color-text-main)', mt: 0.5 }} />
                                     <Box>
                                         <Typography variant="subtitle2" color="textSecondary">Fecha de Inauguración</Typography>
                                         <Typography variant="body1" sx={{ fontWeight: '500' }}>{parque.fechaInauguracion}</Typography>
@@ -176,7 +176,7 @@ const ParqueDetail = () => {
                             {/* Cantidad de Especies */}
                             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                                    <ForestIcon color="action" sx={{ mt: 0.5 }} />
+                                    <ForestIcon sx={{color: 'var(--color-text-main)', mt: 0.5 }} />
                                     <Box>
                                         <Typography variant="subtitle2" color="textSecondary">Cantidad de Especies</Typography>
                                         <Typography variant="body1" sx={{ fontWeight: '500' }}>{parque.cantidadEspecies} especies</Typography>
@@ -187,7 +187,7 @@ const ParqueDetail = () => {
                             {/* Propietario */}
                             <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                                    <PersonIcon color="action" sx={{ mt: 0.5 }} />
+                                    <PersonIcon sx={{color: 'var(--color-text-main)', mt: 0.5 }} />
                                     <Box>
                                         <Typography variant="subtitle2" color="textSecondary">Propietario / Jurisdicción</Typography>
                                         <Typography variant="body1" sx={{ fontWeight: '500' }}>{parque.propietario}</Typography>
@@ -199,7 +199,7 @@ const ParqueDetail = () => {
 
                     {/* Sección Inferior: Mapa embebido a ancho completo con mayor altura */}
                     <Grid size={{ xs: 12 }}>
-                        <Box sx={{ p: 2.5, backgroundColor: '#f9f9f9', borderRadius: 2, border: '1px solid #eee' }}>
+                        <Box sx={{ p: 2.5, backgroundColor: 'var(--color-bg)', borderRadius: 2, border: '1px solid var(--color-border)' }}>
                             <Typography variant="subtitle2" color="text.secondary" gutterBottom sx={{ fontWeight: 'bold' }}>
                                 Ubicación
                             </Typography>
@@ -214,7 +214,7 @@ const ParqueDetail = () => {
                                 />
                             </Box>
                             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>
-                                Coordenadas geográficas exactas — Lat: {parque.latitud} | Long: {parque.longitud}
+                                Lat: {parque.latitud} | Long: {parque.longitud}
                             </Typography>
                         </Box>
                     </Grid>
@@ -224,7 +224,7 @@ const ParqueDetail = () => {
 
         {/* Diálogo Elegante de Confirmación de Eliminación */}
         <Dialog open={openDeleteDialog} onClose={() => setOpenDeleteDialog(false)} maxWidth="sm" fullWidth>
-            <DialogTitle sx={{ fontWeight: 'bold', color: '#333' }}>Confirmar eliminación</DialogTitle>
+            <DialogTitle sx={{ fontWeight: 'bold', color: 'var(--color-text-main)' }}>Confirmar eliminación</DialogTitle>
             <DialogContent>
                 <DialogContentText sx={{ mb: 2 }}>
                     ¿Estás seguro de que deseas eliminar este parque?
@@ -239,7 +239,7 @@ const ParqueDetail = () => {
                 <Button onClick={() => setOpenDeleteDialog(false)} color="inherit" variant="outlined">
                     Cancelar
                 </Button>
-                <Button onClick={handleConfirmDelete} color="error" variant="contained" autoFocus>
+                <Button onClick={handleConfirmDelete} sx={{backgroundColor: 'var(--color-accent)'}} variant="contained" autoFocus>
                     Eliminar
                 </Button>
             </DialogActions>
