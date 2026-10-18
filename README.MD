@@ -18,6 +18,18 @@ Backend: Java 17, Spring Boot 3.2.5, Spring Data JPA (Specifications), PostgreSQ
 
 Frontend: React, Vite, CSS / Librería de Componentes.
 
+## Levantar el proyecto con Docker Compose
+
+Desde la raíz del repositorio:
+
+```bash
+docker compose up --build
+```
+
+La interfaz queda disponible en `http://localhost:3000`, la API en `http://localhost:8080` y Swagger UI en `http://localhost:8080/swagger-ui/index.html`. El frontend se sirve como build de producción; Nginx reenvía las llamadas `/api` al backend.
+
+El backend usa el perfil `dev`. Hibernate recrea el esquema al iniciar y `data.sql` vuelve a cargar los datos iniciales. PostgreSQL no tiene un volumen persistente, por lo que los datos guardados se pierden al eliminar o recrear su contenedor. Para detener el grupo: `docker compose down`.
+
 ## Documentación Específica por Módulo
 Para instrucciones detalladas sobre cómo clonar, configurar, levantar y desplegar cada sección del sistema, consulta los READMEs internos:
 

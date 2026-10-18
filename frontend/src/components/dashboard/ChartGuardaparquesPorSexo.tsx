@@ -33,7 +33,7 @@ const ChartGuardaparquesPorSexo = ({ data }: ChartGuardaparquesPorSexoProps) => 
                 nameKey="etiqueta"
                 label
               >
-                {data?.map((entr, index) => (
+                {data?.map((_entry, index) => (
                   <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
