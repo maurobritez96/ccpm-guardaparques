@@ -65,6 +65,13 @@
             <version>${org.mapstruct.version}</version>
         </dependency>
 
+        <!-- logger -->
+        <dependency>
+            <groupId>p6spy</groupId>
+            <artifactId>p6spy</artifactId>
+            <version>3.9.1</version>
+        </dependency>
+
         <!-- Testing -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

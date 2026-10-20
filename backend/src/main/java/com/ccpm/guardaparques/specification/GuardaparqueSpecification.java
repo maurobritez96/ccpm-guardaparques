@@ -29,7 +29,7 @@ public class GuardaparqueSpecification {
         // Filtro por Departamento
         if (StringUtils.hasText(departamento)) {
             spec = spec.and((root, query, cb) ->
-                    cb.equal(cb.lower(root.get("departamento")), departamento.toLowerCase()));
+                    cb.like(cb.lower(root.get("departamento")), "%" + departamento.toLowerCase() + "%"));
         }
 
         // Filtro por Parque asignado

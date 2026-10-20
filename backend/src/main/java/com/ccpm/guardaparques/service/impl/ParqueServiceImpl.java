@@ -5,6 +5,7 @@ import com.ccpm.guardaparques.dto.response.ParqueResponse;
 import com.ccpm.guardaparques.mapper.ParqueMapper;
 import com.ccpm.guardaparques.model.Parque;
 import com.ccpm.guardaparques.model.TipoParque;
+import com.ccpm.guardaparques.repository.GuardaparqueRepository;
 import com.ccpm.guardaparques.repository.ParqueRepository;
 import com.ccpm.guardaparques.service.ParqueService;
 import com.ccpm.guardaparques.specification.ParqueSpecification;
@@ -19,10 +20,14 @@ import java.util.List;
 public class ParqueServiceImpl implements ParqueService {
 
     private final ParqueRepository parqueRepository;
+    private final GuardaparqueRepository guardaparqueRepository;
     private final ParqueMapper parqueMapper;
 
-    public ParqueServiceImpl(ParqueRepository parqueRepository, ParqueMapper parqueMapper) {
+    public ParqueServiceImpl(ParqueRepository parqueRepository,
+                             GuardaparqueRepository guardaparqueRepository,
+                             ParqueMapper parqueMapper) {
         this.parqueRepository = parqueRepository;
+        this.guardaparqueRepository = guardaparqueRepository;
         this.parqueMapper = parqueMapper;
     }
 
@@ -68,6 +73,13 @@ public class ParqueServiceImpl implements ParqueService {
     public ParqueResponse eliminarPorId(Long id) {
         Parque parque = parqueRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Parque no encontrado con ID: " + id));
+
+        // 2. Validar si hay guardaparques asociados a este parque
+        boolean tieneGuardaparques = guardaparqueRepository.existsByParqueId(id);
+        if (tieneGuardaparques) {
+            throw new IllegalStateException("No se puede eliminar el parque porque tiene guardaparques asignados.");
+            // O puedes lanzar tu propia excepción personalizada si prefieres
+        }
 
         ParqueResponse response = parqueMapper.toDTO(parque);
         parqueRepository.delete(parque);
