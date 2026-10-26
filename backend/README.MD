@@ -1,109 +1,118 @@
 # Backend | CCPM Gestión de Guardaparques
 
-API REST para administrar parques, guardaparques y reportes. Está implementada con Spring Boot y persiste la información en PostgreSQL.
+API REST para administrar parques, guardaparques y reportes. Está implementada con Spring Boot 3 y persiste la información en PostgreSQL.
 
 ## Tecnologías
 
 - Java 17 y Spring Boot 3.2.5
-- Maven (Maven Wrapper incluido)
-- Spring Web, Spring Data JPA, Hibernate y Bean Validation
-- PostgreSQL 16 y P6Spy
-- MapStruct y Lombok
+- Maven Wrapper, Spring Web, Spring Data JPA, Hibernate y Bean Validation
+- PostgreSQL 16, P6Spy, MapStruct y Lombok
 - Springdoc OpenAPI / Swagger UI
 
 ## Requisitos
 
-- JDK 17
-- Docker con Docker Compose v2 para usar el PostgreSQL incluido, o PostgreSQL 16 instalado localmente
+- JDK 17.
+- Docker con Docker Compose v2 para usar PostgreSQL, o PostgreSQL 16 instalado localmente.
 
-## Ejecución con Docker Compose
+## Ejecución
 
-La forma más sencilla de ejecutar el sistema completo está documentada en el [README de la raíz](../README.MD). Desde la raíz del repositorio, se pueden iniciar únicamente la base de datos y luego ejecutar la API localmente:
+Desde la raíz, puede iniciarse solo PostgreSQL:
 
 ```bash
 docker compose up -d database
 ```
 
-La base queda disponible en `localhost:5432`, con base `guardaparques`, usuario `root` y contraseña `root`.
-
-## Ejecución local
-
-Ejecuta los comandos desde la carpeta `backend/` y activa el perfil `dev`.
-
-Linux/macOS:
+Luego, desde `backend/` con perfil `dev`:
 
 ```bash
+# Linux/macOS
 SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run
-```
 
-Windows PowerShell:
-
-```powershell
+# Windows PowerShell
 $env:SPRING_PROFILES_ACTIVE = "dev"
 .\mvnw.cmd spring-boot:run
 ```
 
-La API queda disponible en `http://localhost:8080`. Swagger UI está en `http://localhost:8080/swagger-ui/index.html` y la definición OpenAPI en `http://localhost:8080/v3/api-docs`.
+La API queda disponible en `http://localhost:8080`, Swagger UI en `http://localhost:8080/swagger-ui/index.html` y OpenAPI en `http://localhost:8080/v3/api-docs`.
 
-Para compilar y ejecutar las pruebas:
+Compilación y pruebas:
 
 ```bash
+# Linux/macOS
 ./mvnw verify
-```
 
-En Windows PowerShell:
-
-```powershell
+# Windows PowerShell
 .\mvnw.cmd verify
 ```
 
 ## Configuración y datos
 
-La configuración para desarrollo está en `src/main/resources/application-dev.yaml`. Con el perfil `dev`, la conexión predeterminada es:
+La configuración de desarrollo está en `src/main/resources/application-dev.yaml`:
 
 - URL: `jdbc:p6spy:postgresql://localhost:5432/guardaparques`
 - Usuario: `root`
 - Contraseña: `root`
 - `ddl-auto`: `create-drop`
-- Inicialización: `src/main/resources/data.sql`
+- Datos iniciales: `src/main/resources/data.sql`
 
-El esquema se elimina y vuelve a crear al iniciar la aplicación, y el script carga los datos iniciales. Por eso, los registros creados durante la ejecución no se conservan al reiniciar el backend. No usar este perfil con información que se necesite conservar.
+El esquema se recrea y los datos iniciales se cargan al arrancar. Por ello, los registros creados no deben considerarse persistentes entre reinicios.
 
-La configuración `application-prod.yaml` está destinada a otro entorno y requiere `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`; no es necesaria para los comandos de desarrollo de esta guía.
+`application-prod.yaml` requiere las variables `DB_URL`, `DB_USERNAME` y `DB_PASSWORD` y usa `ddl-auto: none` sin cargar `data.sql`.
 
-## Estructura
+## Carga de fotos de perfil
 
-```text
-src/main/java/com/ccpm/guardaparques/
-├── config/          # Configuración web y OpenAPI
-├── controller/      # Endpoints REST
-├── dto/             # Modelos de entrada y salida
-├── exception/       # Manejo de errores
-├── mapper/          # Conversión entre entidades y DTOs
-├── model/           # Entidades JPA
-├── repository/      # Acceso a datos
-├── service/         # Lógica de negocio
-├── specification/   # Filtros dinámicos de consultas
-└── GuardaparquesApplication.java
+Los endpoints de creación y actualización de guardaparques aceptan `multipart/form-data` con dos partes:
 
-src/main/resources/
-├── application-dev.yaml
-├── application-prod.yaml
-└── data.sql
+- `guardaparque`: objeto JSON válido como `GuardaparqueRequest`.
+- `foto`: archivo opcional. Su `Content-Type` debe comenzar con `image/`.
+
+Ejemplo de creación:
+
+```bash
+curl -X POST http://localhost:8080/api/guardaparques \
+  -F 'guardaparque={"nombre":"Juan","apellido":"Perez","dni":"12345678","telefono":"3764-000000","titulo":"Guardaparques","departamento":"Capital","parqueId":1};type=application/json' \
+  -F 'foto=@perfil.jpg;type=image/jpeg'
 ```
+
+Las mismas partes se usan con `PUT /api/guardaparques/{id}`. Si no se envía `foto`, el valor existente se conserva al actualizar; si se envía una nueva, se reemplaza y se devuelve el nombre único generado como `fotoUrl`.
+
+Los archivos se guardan en `uploads/guardaparques/` y se pueden consultar directamente desde `GET /api/uploads/{fotoUrl}`. En Docker Compose, esa carpeta pertenece al sistema de archivos del contenedor backend y debe declararse como volumen para que las imágenes sobrevivan al recrearlo.
 
 ## Endpoints principales
 
-- `GET /api/parques` y `GET /api/parques/{id}`; también permite crear, actualizar y eliminar parques.
-- `GET /api/guardaparques` y `GET /api/guardaparques/{id}`; también permite crear, actualizar y eliminar guardaparques.
+- `GET|POST /api/parques`
+- `GET|PUT|DELETE /api/parques/{id}`
+- `GET|POST /api/guardaparques` con filtros opcionales en `GET`
+- `GET|PUT|DELETE /api/guardaparques/{id}`
+- `GET /api/uploads/{fotoUrl}`
 - `GET /api/reportes/dashboard`
 - `GET /api/reportes/guardaparques-por-sexo`
 - `GET /api/reportes/guardaparques-por-parque`
 - `GET /api/reportes/parques-por-tipo`
 - `GET /api/reportes/guardaparques-por-ubicacion`
 
-Ejemplo:
+## Seguridad actual
 
-```bash
-curl http://localhost:8080/api/parques
+La API no implementa Spring Security ni tokens. El login existente corresponde al frontend y no protege los endpoints del backend; cualquier cliente puede invocar la API directamente.
+
+## Estructura
+
+```text
+src/main/java/com/ccpm/guardaparques/
+├── config/          # CORS, recursos estáticos y OpenAPI
+├── controller/      # Endpoints REST
+├── dto/             # Modelos de entrada y salida
+├── exception/       # Manejo de errores
+├── mapper/          # Conversión entre entidades y DTOs
+├── model/           # Entidades JPA
+├── repository/      # Acceso a datos
+├── service/         # Lógica y almacenamiento de archivos
+├── specification/   # Filtros dinámicos
+└── GuardaparquesApplication.java
+
+src/main/resources/
+├── application-dev.yaml
+├── application-prod.yaml
+├── data.sql
+└── spy.properties
 ```

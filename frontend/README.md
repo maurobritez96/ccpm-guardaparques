@@ -1,18 +1,38 @@
 # Frontend | CCPM Gestión de Guardaparques
 
-Interfaz web para la gestión de parques y guardaparques y la consulta del dashboard. Es una aplicación de página única (SPA) construida con React y TypeScript.
+SPA construida con React y TypeScript para gestionar parques, guardaparques, fotos de perfil y reportes estadísticos.
 
 ## Tecnologías
 
-- React y TypeScript
-- Vite para desarrollo y compilación
-- React Router para navegación
+- React 19 y TypeScript
+- Vite 8 para desarrollo y compilación
+- React Router 7 para navegación
 - Material UI para componentes y estilos
 - Axios para las solicitudes HTTP
 - Recharts para gráficos
 - ESLint para análisis estático
 
 Se recomienda Node.js 22 LTS con npm.
+
+## Login mockeado
+
+La página `/login` exige completar correo y contraseña, pero no consulta credenciales ni realiza una petición de autenticación al backend:
+
+- Cualquier correo con formato válido y contraseña no vacía inicia la sesión.
+- `AuthContext` guarda `isLoggedIn=true` en `localStorage`.
+- `ProtectedRoute` impide acceder a las rutas internas sin esa bandera.
+- Logout elimina la bandera y redirige al login.
+
+Este mecanismo solo controla la navegación de la interfaz. No protege la API ni debe considerarse seguridad real.
+
+## Fotos de perfil
+
+Los formularios de alta y edición permiten seleccionar una imagen opcional con `accept="image/*"`. `GuardaparqueService` crea un `FormData` con:
+
+- `guardaparque`: objeto JSON del formulario.
+- `foto`: archivo seleccionado, cuando existe.
+
+El alta usa `POST /api/guardaparques` y la edición usa `PUT /api/guardaparques/{id}`. La página de detalle muestra `fotoUrl` como `${VITE_API_URL}/uploads/{fotoUrl}`. Sin foto, muestra un avatar con icono de usuario.
 
 ## Ejecución con Docker Compose
 
@@ -42,6 +62,15 @@ npm run lint
 `npm run build` ejecuta primero el chequeo de TypeScript y después genera los archivos de producción en `dist/`. `npm run preview` sirve ese build localmente. 
 
 Vite incorpora `VITE_API_URL` durante la compilación; no es una variable que se pueda cambiar después de generar los archivos. El archivo `.env.production` trae `http://IP_VPS:8080/api` como ejemplo: reemplaza `IP_VPS` por la dirección de tu servidor antes de generar un build para producción fuera de Compose. En Compose la variable se establece como `/api`, que Nginx reenvía al backend.
+
+## Rutas principales
+
+- `/login`: inicio de sesión mockeado.
+- `/`: dashboard con KPIs y gráficos.
+- `/parques`, `/parques/nuevo`, `/parques/:id`, `/parques/:id/editar`.
+- `/guardaparques`, `/guardaparques/nuevo`, `/guardaparques/:id`, `/guardaparques/:id/editar`.
+
+Las rutas internas están protegidas únicamente por `ProtectedRoute` en el frontend.
 
 ## Estructura
 
