@@ -24,3 +24,6 @@ spring:
       data-locations: classpath:data.sql
       continue-on-error: false
 
+# Configuración personalizada para la subida de archivos
+file:
+  upload-dir: uploads/guardaparques/
