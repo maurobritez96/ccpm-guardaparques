@@ -9,13 +9,16 @@ import {
   ListItemButton, 
   ListItemIcon, 
   ListItemText, 
-  IconButton 
+  IconButton,
+  Divider 
 } from '@mui/material';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import ParkIcon from '@mui/icons-material/Park';
 import SupervisorAccountIcon from '@mui/icons-material/SupervisorAccount';
 import MenuIcon from '@mui/icons-material/Menu';
+import LogoutIcon from '@mui/icons-material/Logout';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 interface AppSidebarProps {
   drawerWidth: number;
@@ -32,6 +35,7 @@ const AppSidebar = ({
 }: AppSidebarProps) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { logout } = useAuth();
 
   const menuItems = [
     { text: 'Dashboard', icon: <DashboardIcon />, path: '/' },
@@ -39,54 +43,90 @@ const AppSidebar = ({
     { text: 'Guardaparques', icon: <SupervisorAccountIcon />, path: '/guardaparques' },
   ];
 
+  const handleLogout = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
+
   const drawerContent = (
-    <Box sx={{ backgroundColor: 'var(--color-surface)', height: '100%' }}>
-      <Toolbar /> {/* Espaciador para alinear con el AppBar */}
-      <Box sx={{ overflow: 'auto', mt: 2, px: 1.5 }}>
-        <List>
-          {menuItems.map((item) => {
-            const isSelected = location.pathname === item.path;
-            return (
-              <ListItem key={item.text} disablePadding sx={{ mb: 1 }}>
-                <ListItemButton 
-                  selected={isSelected}
-                  onClick={() => {
-                    navigate(item.path);
-                    if (isMobile) handleDrawerToggle();
-                  }}
-                  sx={{
-                    borderRadius: '8px',
-                    '&.Mui-selected': {
-                      backgroundColor: 'var(--color-primary-dark)', // Fondo sutil usando color primario
-                      '&:hover': { backgroundColor: 'var(--color-primary)' },
-                      '& .MuiListItemIcon-root': { color: 'var(--color-surface)' },
-                      '& .MuiListItemText-primary': { color: 'var(--color-surface)' },
-                    },
-                    '&:hover': {
-                      backgroundColor: 'var(--color-border)',
-                    }
-                  }}
-                >
-                  <ListItemIcon sx={{ color: isSelected ? 'var(--color-surface)' : 'var(--color-text-main)' }}>
-                    {item.icon}
-                  </ListItemIcon>
-                  <ListItemText 
-                    primary={item.text} 
-                    slotProps={{
-                      primary: {
-                        sx: {
-                          fontWeight: "bold",
-                          color: isSelected ? 'var(--color-surface)' : 'var(--color-text-main)',
-                        },
+    <Box sx={{ backgroundColor: 'var(--color-surface)', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+      
+      {/* Contenido Superior (Título / Logo y Menú de Navegación) */}
+      <Box>
+        <Toolbar /> {/* Espaciador para alinear con el AppBar */}
+        <Box sx={{ overflow: 'auto', mt: 2, px: 1.5 }}>
+          <List>
+            {menuItems.map((item) => {
+              const isSelected = location.pathname === item.path;
+              return (
+                <ListItem key={item.text} disablePadding sx={{ mb: 1 }}>
+                  <ListItemButton 
+                    selected={isSelected}
+                    onClick={() => {
+                      navigate(item.path);
+                      if (isMobile) handleDrawerToggle();
+                    }}
+                    sx={{
+                      borderRadius: '8px',
+                      '&.Mui-selected': {
+                        backgroundColor: 'var(--color-primary-dark)',
+                        '&:hover': { backgroundColor: 'var(--color-primary)' },
+                        '& .MuiListItemIcon-root': { color: 'var(--color-surface)' },
+                        '& .MuiListItemText-primary': { color: 'var(--color-surface)' },
                       },
-                    }} 
-                  />
-                </ListItemButton>
-              </ListItem>
-            );
-          })}
-        </List>
+                      '&:hover': {
+                        backgroundColor: 'var(--color-border)',
+                      }
+                    }}
+                  >
+                    <ListItemIcon sx={{ color: isSelected ? 'var(--color-surface)' : 'var(--color-text-main)' }}>
+                      {item.icon}
+                    </ListItemIcon>
+                    <ListItemText 
+                      primary={item.text} 
+                      slotProps={{
+                        primary: {
+                          sx: {
+                            fontWeight: "bold",
+                            color: isSelected ? 'var(--color-surface)' : 'var(--color-text-main)',
+                          },
+                        },
+                      }} 
+                    />
+                  </ListItemButton>
+                </ListItem>
+              );
+            })}
+          </List>
+        </Box>
       </Box>
+
+      {/* Contenido Inferior (Botón de Cerrar Sesión) */}
+      <Box sx={{ p: 2 }}>
+        <Divider sx={{ mb: 2 }} />
+        <ListItem disablePadding>
+          <ListItemButton 
+            onClick={handleLogout}
+            sx={{ borderRadius: '8px', color: 'var(--color-accent)' }}
+          >
+            <ListItemIcon sx={{ color: 'var(--color-accent)' }}>
+              <LogoutIcon />
+            </ListItemIcon>
+            <ListItemText 
+              primary="Cerrar Sesión" 
+              slotProps={{
+                primary: {
+                  sx: {
+                    fontWeight: "bold",
+                    color: 'var(--color-accent)',
+                  },
+                },
+              }} 
+            />
+          </ListItemButton>
+        </ListItem>
+      </Box>
+
     </Box>
   );
 
