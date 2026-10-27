@@ -9,8 +9,10 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -48,27 +50,31 @@ public class GuardaparqueController {
         return ResponseEntity.ok(guardaparqueService.buscarPorId(id));
     }
 
-    @Operation(summary = "Registrar un nuevo guardaparque")
+    @Operation(summary = "Registrar un nuevo guardaparque con foto opcional")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Guardaparque creado exitosamente"),
             @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos"),
             @ApiResponse(responseCode = "404", description = "Parque asociado no encontrado")
     })
-    @PostMapping
-    public ResponseEntity<GuardaparqueResponse> registrar(@Valid @RequestBody GuardaparqueRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(guardaparqueService.registrar(request));
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<GuardaparqueResponse> registrar(
+            @Valid @RequestPart("guardaparque") GuardaparqueRequest request,
+            @RequestPart(value = "foto", required = false) MultipartFile foto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(guardaparqueService.registrar(request, foto));
     }
 
-    @Operation(summary = "Actualizar un guardaparque existente por su ID")
+    @Operation(summary = "Actualizar un guardaparque existente por su ID con foto opcional")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Guardaparque actualizado exitosamente"),
             @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos"),
             @ApiResponse(responseCode = "404", description = "Guardaparque o Parque no encontrado")
     })
-    @PutMapping("/{id}")
-    public ResponseEntity<GuardaparqueResponse> actualizarPorId(@PathVariable Long id,
-                                                                @Valid @RequestBody GuardaparqueRequest request) {
-        return ResponseEntity.ok(guardaparqueService.actualizarPorId(id, request));
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<GuardaparqueResponse> actualizarPorId(
+            @PathVariable Long id,
+            @Valid @RequestPart("guardaparque") GuardaparqueRequest request,
+            @RequestPart(value = "foto", required = false) MultipartFile foto) {
+        return ResponseEntity.ok(guardaparqueService.actualizarPorId(id, request, foto));
     }
 
     @Operation(summary = "Eliminar un guardaparque por su ID")

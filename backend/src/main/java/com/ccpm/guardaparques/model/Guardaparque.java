@@ -48,6 +48,9 @@ public class Guardaparque {
 
     private String domicilio;
 
+    @Column(name = "foto_url")
+    private String fotoUrl;
+
     // Relación Muchos Guardaparques asignados a Un Parque
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parque_id")

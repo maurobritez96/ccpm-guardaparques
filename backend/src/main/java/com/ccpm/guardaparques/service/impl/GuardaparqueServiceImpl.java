@@ -7,12 +7,14 @@ import com.ccpm.guardaparques.model.Guardaparque;
 import com.ccpm.guardaparques.model.Parque;
 import com.ccpm.guardaparques.repository.GuardaparqueRepository;
 import com.ccpm.guardaparques.repository.ParqueRepository;
+import com.ccpm.guardaparques.service.FileStorageService;
 import com.ccpm.guardaparques.service.GuardaparqueService;
 import com.ccpm.guardaparques.specification.GuardaparqueSpecification;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -21,13 +23,15 @@ public class GuardaparqueServiceImpl implements GuardaparqueService {
 
     private final GuardaparqueRepository guardaparqueRepository;
     private final ParqueRepository parqueRepository;
+    private final FileStorageService fileStorageService;
     private final GuardaparqueMapper mapper;
 
     public GuardaparqueServiceImpl(GuardaparqueRepository guardaparqueRepository,
-                                   ParqueRepository parqueRepository,
+                                   ParqueRepository parqueRepository, FileStorageService fileStorageService,
                                    GuardaparqueMapper mapper) {
         this.guardaparqueRepository = guardaparqueRepository;
         this.parqueRepository = parqueRepository;
+        this.fileStorageService = fileStorageService;
         this.mapper = mapper;
     }
 
@@ -50,7 +54,7 @@ public class GuardaparqueServiceImpl implements GuardaparqueService {
 
     @Override
     @Transactional
-    public GuardaparqueResponse registrar(GuardaparqueRequest guardaparqueRequest) {
+    public GuardaparqueResponse registrar(GuardaparqueRequest guardaparqueRequest, MultipartFile foto) {
         Guardaparque guardaparque = mapper.toEntity(guardaparqueRequest);
 
         if (guardaparqueRequest.parqueId() != null) {
@@ -59,26 +63,34 @@ public class GuardaparqueServiceImpl implements GuardaparqueService {
             guardaparque.setParque(parque);
         }
 
+        if (foto != null && !foto.isEmpty()) {
+            String nombreArchivo = fileStorageService.guardarArchivo(foto);
+            guardaparque.setFotoUrl(nombreArchivo);
+        }
+
         Guardaparque guardaparqueGuardado = guardaparqueRepository.save(guardaparque);
         return mapper.toDTO(guardaparqueGuardado);
     }
 
     @Override
     @Transactional
-    public GuardaparqueResponse actualizarPorId(Long id, GuardaparqueRequest guardaparqueRequest) {
+    public GuardaparqueResponse actualizarPorId(Long id, GuardaparqueRequest guardaparqueRequest, MultipartFile foto) {
         Guardaparque guardaparqueExistente = guardaparqueRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Guardaparque no encontrado con ID: " + id));
 
-        // Actualiza los campos escalares de la entidad
         mapper.updateEntityFromDTO(guardaparqueRequest, guardaparqueExistente);
 
-        // Actualiza la relación con el Parque si aplica
         if (guardaparqueRequest.parqueId() != null) {
             Parque parque = parqueRepository.findById(guardaparqueRequest.parqueId())
                     .orElseThrow(() -> new EntityNotFoundException("Parque no encontrado con ID: " + guardaparqueRequest.parqueId()));
             guardaparqueExistente.setParque(parque);
         } else {
             guardaparqueExistente.setParque(null);
+        }
+
+        if (foto != null && !foto.isEmpty()) {
+            String nombreArchivo = fileStorageService.guardarArchivo(foto);
+            guardaparqueExistente.setFotoUrl(nombreArchivo);
         }
 
         Guardaparque guardaparqueActualizado = guardaparqueRepository.save(guardaparqueExistente);

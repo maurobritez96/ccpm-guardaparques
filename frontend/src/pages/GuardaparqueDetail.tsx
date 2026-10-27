@@ -13,7 +13,8 @@ import {
   DialogTitle,
   DialogContent,
   DialogContentText,
-  DialogActions
+  DialogActions,
+  Avatar
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import EditIcon from '@mui/icons-material/Edit';
@@ -30,6 +31,8 @@ import type { GuardaparqueResponse } from '../types/GuardaparquesTypes';
 import { guardaparqueService } from '../services/GuardaparqueService';
 import type { AxiosError } from 'axios';
 import type { BackendErrorResponse } from '../types/ErrorType';
+
+const API_URL = import.meta.env.VITE_API_URL;
 
 const GuardaparqueDetail = () => {
     const { id } = useParams<{ id: string }>();
@@ -134,17 +137,27 @@ const GuardaparqueDetail = () => {
             <Card sx={{ boxShadow: 2, borderRadius: 2, p: { xs: 2, md: 4 } }}>
                 <CardContent>
                     {/* Cabecera */}
-                    <Box sx={{ mb: 3, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                        <Typography variant="h4" sx={{ fontWeight: 'bold', color: 'var(--color-text-main)', mb: 1, textAlign: 'left' }}>
-                            {`${guardaparque.apellido}, ${guardaparque.nombre}`}
-                        </Typography>
-                        <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
-                            <Typography variant="subtitle1" color="text.secondary" sx={{ fontWeight: 'bold' }}>
-                                {guardaparque.titulo}
+                    <Box sx={{ mb: 3, display: 'flex', alignItems: { xs: 'flex-start', sm: 'center' }, flexDirection: { xs: 'column', sm: 'row' }, gap: 3 }}>
+                        <Avatar
+                            src={guardaparque.fotoUrl ? `${API_URL}/uploads/${guardaparque.fotoUrl}` : undefined}
+                            alt={`${guardaparque.nombre} ${guardaparque.apellido}`}
+                            sx={{ width: 100, height: 100, boxShadow: 1, bgcolor: 'var(--color-text-main)' }}
+                        >
+                            {!guardaparque.fotoUrl && <PersonIcon sx={{ fontSize: 60 }} />}
+                        </Avatar>
+
+                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                            <Typography variant="h4" sx={{ fontWeight: 'bold', color: 'var(--color-text-main)', mb: 1, textAlign: 'left' }}>
+                                {`${guardaparque.apellido}, ${guardaparque.nombre}`}
                             </Typography>
-                            <Typography variant="subtitle1" color="text.secondary" sx={{ fontWeight: '500' }}>
-                                DNI: {guardaparque.dni}
-                            </Typography>
+                            <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+                                <Typography variant="subtitle1" color="text.secondary" sx={{ fontWeight: 'bold' }}>
+                                    {guardaparque.titulo}
+                                </Typography>
+                                <Typography variant="subtitle1" color="text.secondary" sx={{ fontWeight: '500' }}>
+                                    DNI: {guardaparque.dni}
+                                </Typography>
+                            </Box>
                         </Box>
                     </Box>
 
@@ -261,7 +274,7 @@ const GuardaparqueDetail = () => {
                 </CardContent>
             </Card>
 
-            {/* Diálogo Elegante de Confirmación de Eliminación */}
+            {/* Diálogo de Confirmación de Eliminación */}
             <Dialog open={openDeleteDialog} onClose={() => setOpenDeleteDialog(false)} maxWidth="sm" fullWidth>
                 <DialogTitle sx={{ fontWeight: 'bold', color: 'var(--color-text-main)' }}>Confirmar eliminación</DialogTitle>
                 <DialogContent>

@@ -13,6 +13,7 @@ export interface GuardaparqueResponse {
   departamento: string;
   municipio: string;
   domicilio: string;
+  fotoUrl?: string;
   parque: ParqueResponse;
 }
 
@@ -29,4 +30,5 @@ export interface GuardaparqueRequest {
   municipio: string;
   domicilio: string;
   parqueId: number;
+  foto?: File | null;
 }

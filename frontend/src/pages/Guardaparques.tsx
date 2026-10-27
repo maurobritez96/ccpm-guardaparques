@@ -199,7 +199,7 @@ const Guardaparques = () => {
         </Grid>
       </Paper>
 
-      {/* Tabla Responsiva y Resumida */}
+      {/* Tabla Responsive */}
       {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', mt: 6 }}>
           <CircularProgress />
@@ -260,7 +260,7 @@ const Guardaparques = () => {
         </TableContainer>
       )}
 
-      {/* Diálogo Elegante de Confirmación de Eliminación */}
+      {/* Diálogo de Confirmación de Eliminación */}
       <Dialog open={openDeleteDialog} onClose={() => setOpenDeleteDialog(false)} maxWidth="sm" fullWidth>
         <DialogTitle sx={{ fontWeight: 'bold', color: 'var(--color-text-main)' }}>Confirmar eliminación</DialogTitle>
         <DialogContent>
