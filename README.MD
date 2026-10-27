@@ -1,12 +1,20 @@
 # CCPM Gestión de Guardaparques
 
-Aplicación para administrar parques y guardaparques de la provincia de Misiones. Incluye operaciones de gestión, filtros y un dashboard con reportes estadísticos.
+Aplicación para administrar parques y guardaparques de la provincia de Misiones. Incluye operaciones CRUD, filtros, carga de fotos de perfil, reportes estadísticos y un login mockeado en el frontend.
 
 ## Tecnologías
 
-- Backend: Java 17, Spring Boot 3, Spring Data JPA, Hibernate y PostgreSQL 16.
-- Frontend: React, TypeScript, Vite y Material UI.
-- Entorno: Docker Compose para ejecutar la base de datos, la API y la interfaz.
+- Backend: Java 17, Spring Boot 3, Spring Data JPA, Hibernate, Bean Validation y PostgreSQL 16.
+- Frontend: React 19, TypeScript, Vite, Material UI, Axios y Recharts.
+- Entorno: Docker Compose para ejecutar PostgreSQL, la API y la interfaz.
+
+## Cambios funcionales destacados
+
+- Los guardaparques pueden registrarse o actualizarse con una foto opcional. El backend acepta `multipart/form-data`, valida que el archivo sea una imagen y expone el archivo en `/api/uploads/{fotoUrl}`.
+- Los formularios y el detalle muestran la foto mediante el cliente de guardaparques; si no existe una foto, se muestra el avatar predeterminado.
+- `/login` contiene un flujo de demostración: cualquier correo con formato válido y contraseña no vacía permite ingresar. Solo usa `localStorage` y no autentica al backend.
+
+El login actual **no implementa seguridad real**. La API sigue siendo accesible directamente sin credenciales ni tokens.
 
 ## Requisitos
 
@@ -43,7 +51,7 @@ Para detener los servicios:
 docker compose down
 ```
 
-No se configura un volumen para PostgreSQL. Los datos ingresados se pierden al eliminar o recrear el contenedor, y el esquema se vuelve a crear al iniciar el backend.
+No se configura un volumen para PostgreSQL ni para las fotos. Los datos ingresados se pierden al eliminar o recrear el contenedor, el esquema vuelve a crear al iniciar el backend y las imágenes almacenadas dependen del sistema de archivos del contenedor. Para entornos fuera de desarrollo se deben configurar volúmenes persistentes para la base y para `uploads/guardaparques/`.
 
 ## Desarrollo local
 

@@ -15,5 +15,6 @@ public record GuardaparqueResponse(
         String departamento,
         String municipio,
         String domicilio,
+        String fotoUrl,
         ParqueResponse parque
 ) {}

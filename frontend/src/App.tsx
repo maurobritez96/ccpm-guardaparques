@@ -1,6 +1,6 @@
 import './App.css'
 
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Guardaparques from './pages/Guardaparques';
 import Parques from './pages/Parques';
 
@@ -10,28 +10,38 @@ import ParqueDetail from './pages/ParqueDetail';
 import ParqueForm from './pages/ParqueForm';
 import GuardaparqueDetail from './pages/GuardaparqueDetail';
 import GuardaparqueForm from './pages/GuardaparqueForm';
+import Login from './pages/Login';
+import { ProtectedRoute } from './components/route/ProtectedRoute';
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Layout />}>
-          <Route index element={<Dashboard />} />
+        <Route path="/login" element={<Login />} />
 
-          <Route path="parques" element={<Parques />} />
-          <Route path="parques/:id" element={<ParqueDetail />} />
-          <Route path="parques/:id/editar" element={<ParqueForm />} />
-          <Route path="parques/nuevo" element={<ParqueForm />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<Layout />}>
+        
+            <Route index element={<Dashboard />} />
 
-          <Route path="guardaparques" element={<Guardaparques />} />
-          <Route path="guardaparques/:id" element={<GuardaparqueDetail />} />
-          <Route path="guardaparques/:id/editar" element={<GuardaparqueForm />} />
-          <Route path="guardaparques/nuevo" element={<GuardaparqueForm />} />
+            {/* RUTAS DE PARQUES (Orden correcto: estáticas primero, luego dinámicas) */}
+            <Route path="parques" element={<Parques />} />
+            <Route path="parques/nuevo" element={<ParqueForm />} />
+            <Route path="parques/:id/editar" element={<ParqueForm />} />
+            <Route path="parques/:id" element={<ParqueDetail />} />
+
+            {/* RUTAS DE GUARDAPARQUES (Orden correcto: estáticas primero, luego dinámicas) */}
+            <Route path="guardaparques" element={<Guardaparques />} />
+            <Route path="guardaparques/nuevo" element={<GuardaparqueForm />} />
+            <Route path="guardaparques/:id/editar" element={<GuardaparqueForm />} />
+            <Route path="guardaparques/:id" element={<GuardaparqueDetail />} />
+          </Route>
         </Route>
+
+        <Route path="*" element={<Navigate to="/guardaparques" replace />} />
       </Routes>
     </BrowserRouter>
   );
-  
 }
 
-export default App
+export default App;

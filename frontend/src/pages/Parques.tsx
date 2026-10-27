@@ -266,7 +266,7 @@ const Parques = () => {
         </TableContainer>
       )}
 
-      {/* Diálogo Elegante de Confirmación de Eliminación */}
+      {/* Diálogo de Confirmación de Eliminación */}
       <Dialog open={openDeleteDialog} onClose={() => setOpenDeleteDialog(false)} maxWidth="sm" fullWidth>
         <DialogTitle sx={{ fontWeight: 'bold', color: 'var(--color-text-main)' }}>Confirmar eliminación</DialogTitle>
         <DialogContent>
